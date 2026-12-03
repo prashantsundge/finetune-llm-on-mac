@@ -1,4 +1,8 @@
+[← Previous: Step 00: System baseline](../00_system_baseline/STEP_00_SYSTEM_BASELINE.md) | [Home](../README.md) | [Next: Step 02: Modelfile →](../02_modelfile/STEP_02_MODELFILE.md)
+
 # Step 01: Run a local model and talk to it from Python
+
+> **Reading order:** document 4 of 7. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** get a small language model running on your own Mac, chat with it in the terminal, then call it from a Python script. No cloud, no API key, no cost.
 
@@ -161,4 +165,4 @@ The script reported 243 output tokens, but the visible SQL looks like fewer than
 
 ---
 
-**Next:** Step 02, building a custom model with a Modelfile (system prompt, parameters, chat template).
+[← Previous: Step 00: System baseline](../00_system_baseline/STEP_00_SYSTEM_BASELINE.md) | [Home](../README.md) | [Next: Step 02: Modelfile →](../02_modelfile/STEP_02_MODELFILE.md)

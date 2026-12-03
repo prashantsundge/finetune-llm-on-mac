@@ -1,4 +1,8 @@
+[← Previous: Home](README.md) | [Next: Step 00: System baseline →](00_system_baseline/STEP_00_SYSTEM_BASELINE.md)
+
 # Glossary: every term in this project, in plain English
+
+> **Reading order:** document 2 of 7.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -134,3 +138,7 @@ Base model (pretrained)
 ```
 
 *This glossary grows with the project. New terms are added as each step introduces them.*
+
+---
+
+[← Previous: Home](README.md) | [Next: Step 00: System baseline →](00_system_baseline/STEP_00_SYSTEM_BASELINE.md)

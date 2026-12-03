@@ -1,4 +1,8 @@
+[← Previous: Step 01: Run a local model](../01_run_local_model/STEP_01_RUN_LOCAL_MODEL.md) | [Home](../README.md) | [Next: Step 03: Prepare the dataset →](../03_dataset/STEP_03_PREPARE_DATASET.md)
+
 # Step 02: Build your own model with a Modelfile
+
+> **Reading order:** document 5 of 7. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** package a base model with your own system prompt and settings under a new name, then measure what that changes. No training happens in this step.
 
@@ -113,4 +117,4 @@ Both models got this question right, so on correctness there is nothing to choos
 
 ---
 
-**Next:** Step 03, choosing and preparing the dataset.
+[← Previous: Step 01: Run a local model](../01_run_local_model/STEP_01_RUN_LOCAL_MODEL.md) | [Home](../README.md) | [Next: Step 03: Prepare the dataset →](../03_dataset/STEP_03_PREPARE_DATASET.md)

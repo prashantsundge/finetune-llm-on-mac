@@ -1,4 +1,8 @@
+[← Previous: Glossary](../GLOSSARY.md) | [Home](../README.md) | [Next: Step 01: Run a local model →](../01_run_local_model/STEP_01_RUN_LOCAL_MODEL.md)
+
 # Step 00: Record your system baseline
+
+> **Reading order:** document 3 of 7. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** before installing or running anything, record how much memory, disk and GPU your Mac is using. Every later step (loading a model, training) is then measured against this starting point.
 
@@ -82,4 +86,4 @@ The first snapshot showed 95% GPU with only 2.3% CPU; a second one, with nothing
 
 ---
 
-**Next:** Step 01, running a local model and calling it from Python.
+[← Previous: Glossary](../GLOSSARY.md) | [Home](../README.md) | [Next: Step 01: Run a local model →](../01_run_local_model/STEP_01_RUN_LOCAL_MODEL.md)
