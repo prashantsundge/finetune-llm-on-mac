@@ -1,0 +1,136 @@
+# Glossary: every term in this project, in plain English
+
+Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
+
+---
+
+## 1. The basics: what a model is
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **LLM (Large Language Model)** | A program that predicts the next piece of text, over and over, to produce an answer. | Very advanced autocomplete. |
+| **Model** | One specific trained LLM, such as `qwen3.5:0.8b`. It is a big file of numbers. | A trained brain saved to disk. |
+| **Parameters / weights** | The numbers inside the model that were learned during training. "0.8B" means 0.8 billion of them. More parameters usually means smarter, but bigger and slower. | The strength of each connection in the brain. |
+| **Token** | The unit a model reads and writes: a word or a piece of a word. `SELECT` may be one token; `customer_id` may be three. Speed, limits and cost are all counted in tokens. | Syllables, for a model. |
+| **Tokenizer** | The tool that splits text into tokens and turns them into numbers, and back again. | A translator between text and numbers. |
+| **Inference** | Using a trained model to get an answer. Nothing is learned. | Sitting an exam. |
+| **Training** | Adjusting the weights so the model gets better at something. | Studying for the exam. |
+| **Open-weight model** | A model whose weight file you can download and run yourself. | Owning the book instead of borrowing it. |
+| **Licence (Apache 2.0)** | The legal terms for using a model. Apache 2.0 lets you use, change and share it, including commercially. | |
+
+## 2. Running a model locally
+
+| Term | Plain meaning |
+|---|---|
+| **Local model** | A model running on your own computer. No internet, no API fees, and your data never leaves the machine. |
+| **Ollama** | A program that downloads, stores and runs models on your machine. It can only *run* models; it cannot train them. |
+| **Server / client** | Ollama runs as a small server on your Mac (address `localhost:11434`). The `ollama` command and your Python scripts are clients that send it requests. |
+| **API** | The agreed way for a program to ask another program for something. Our Python script uses Ollama's API. |
+| **Pull** | Download a model (`ollama pull`). |
+| **Tag** | The part after the colon in a model name. In `qwen3.5:0.8b`, the tag `0.8b` selects the size. |
+| **Apple Silicon** | Apple's own chips (M1 to M5). |
+| **Unified memory** | On Apple Silicon the CPU and GPU share one pool of RAM. There is no separate graphics memory, so a 36 GB Mac has 36 GB for everything combined. |
+| **GPU** | The part of the chip that does many simple calculations at once. Models run far faster on it than on the CPU. |
+| **MLX** | Apple's framework for running and training models on Apple Silicon. Ollama uses it underneath, and we use it directly for fine-tuning. |
+| **MLX-LM** | The MLX add-on for language models: generate text, fine-tune, convert. |
+| **Swap** | When RAM is full, macOS moves data to disk. It is very slow. Swap growing during training means the model is too big for the machine. |
+
+## 3. Talking to a model
+
+| Term | Plain meaning |
+|---|---|
+| **Prompt** | The text you send to the model. |
+| **Messages** | A conversation as a list. Each message has a role and its content. |
+| **Role: system** | Standing instructions: who the model is and how it should answer. |
+| **Role: user** | The question or request. |
+| **Role: assistant** | The model's reply. |
+| **System prompt** | The content of the system message. |
+| **Chat template** | The hidden formatting that turns the list of messages into the single block of text the model actually reads, with special marker tokens between roles. Each model family has its own. Using the wrong one makes a model behave badly. |
+| **Context window** (`num_ctx`) | The maximum number of tokens the model can see at once: the prompt plus the answer. Anything beyond it is forgotten. |
+| **Streaming** | Receiving the answer piece by piece as it is generated, instead of waiting for the whole thing. |
+| **Thinking model** | A model trained to write out its reasoning before the final answer. Helpful on hard problems; on very small models it can loop endlessly. |
+| **Hallucination** | When a model states something false with confidence. In Step 02 the model claimed to use a window function and then did not. |
+
+## 4. Generation settings
+
+| Term | Plain meaning |
+|---|---|
+| **Temperature** | How much randomness when choosing the next token. `0` always picks the most likely token, so answers are repeatable. Higher values are more varied and creative. We use `0` so comparisons are fair. |
+| **`num_predict` (max tokens)** | A hard limit on how many tokens the model may generate. |
+| **Sampling** | The process of choosing the next token from the model's probabilities. |
+| **Modelfile** | A plain-text recipe (no file extension) that builds a new named model from a base model plus your system prompt and settings. The weights are not changed. |
+| **Layers** | Ollama stores weights and settings as separate, shareable pieces, so a Modelfile-built model reuses the base weights and costs almost no extra disk. |
+
+## 5. Model sizes and file formats
+
+| Term | Plain meaning |
+|---|---|
+| **Quantization** | Storing each weight with fewer bits (for example 4 instead of 16) to make the model smaller and faster, with a small loss in quality. Like saving a photo as a JPEG. |
+| **4-bit / 8-bit** | How many bits each weight uses after quantization. Fewer bits means smaller and slightly less accurate. |
+| **GGUF** | A single-file model format used by llama.cpp and Ollama. |
+| **Safetensors** | A safe, standard file format for model weights, used by Hugging Face and MLX. |
+| **Hugging Face** | The website where models and datasets are shared. Think of it as GitHub for AI. |
+| **llama.cpp** | A widely used engine for running models on ordinary computers. It provides the tools to convert models to GGUF. |
+
+## 6. Fine-tuning
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Pretrained / base model** | A model already trained on a huge amount of general text. Our starting point. | A graduate with a general education. |
+| **Fine-tuning** | Extra training on a small, focused dataset so the model gets better at one task. It changes the weights. | On-the-job training for a specialist role. |
+| **SFT (Supervised Fine-Tuning)** | Fine-tuning with examples of input and the correct output. The standard method, and the one this project uses. | Learning from worked examples with answers. |
+| **Prompt engineering** | Getting better results by changing what you say to the model. The weights do not change. | Giving clearer instructions. |
+| **Full fine-tuning** | Updating every weight in the model. Needs a lot of memory and time. | Retraining the whole brain. |
+| **PEFT** | Parameter-Efficient Fine-Tuning: any method that trains only a small number of weights. LoRA is the most popular. | |
+| **LoRA (Low-Rank Adaptation)** | Freeze the original model and train small extra matrices that sit alongside it. Trains well under 1% of the weights, so it is fast and fits on a laptop. | Sticky notes added to a textbook instead of rewriting it. |
+| **Adapter** | The small file of LoRA weights that training produces. Megabytes, not gigabytes. | The pack of sticky notes. |
+| **Rank (r)** | The size of the LoRA matrices. Higher rank can learn more but uses more memory and can overfit. Typical values: 8, 16, 32. | How many sticky notes you allow. |
+| **Alpha / scale** | How strongly the adapter's changes are applied to the model. | How bold the handwriting on the notes is. |
+| **QLoRA** | LoRA on top of a quantized (4-bit) base model. Uses even less memory. | |
+| **DoRA** | A LoRA variant that can learn slightly better at similar cost. | |
+| **Fuse / merge** | Permanently combining the adapter into the base model to get one standalone model. | Printing a new edition with the notes included. |
+
+## 7. Training vocabulary
+
+| Term | Plain meaning |
+|---|---|
+| **Dataset** | The collection of examples used for training and testing. |
+| **JSONL** | A text file with one JSON record per line. The format MLX-LM reads for training data. |
+| **Train / validation / test split** | Three separate parts of the dataset. **Train** is what the model learns from. **Validation** is checked during training to spot problems. **Test** is kept hidden until the end for the final, honest score. |
+| **Loss** | A number measuring how wrong the model's predictions are. Lower is better. Training tries to push it down. |
+| **Training loss / validation loss** | Loss on the training data versus on the validation data. Watching both is how you detect overfitting. |
+| **Overfitting** | The model memorises the training examples instead of learning the skill. Sign: training loss keeps falling while validation loss rises. Like a student who memorised last year's paper. |
+| **Underfitting** | The model has not learned enough yet. Both losses are still high. |
+| **Iteration / step** | One update of the weights. |
+| **Batch size** | How many examples the model looks at for each update. Larger batches use more memory. |
+| **Epoch** | One full pass through the whole training set. |
+| **Learning rate** | How big each update is. Too high and training becomes unstable; too low and it is slow. |
+| **Hyperparameters** | The settings you choose before training: rank, learning rate, batch size, iterations. |
+| **Checkpoint** | A saved copy of the adapter during training, so you can resume or pick the best point. |
+
+## 8. Measuring results
+
+| Term | Plain meaning |
+|---|---|
+| **Baseline** | The score before your change. Without it you cannot prove anything improved. |
+| **Evaluation (eval)** | Measuring the model on test questions with a defined scoring rule. |
+| **Text-to-SQL** | The task in this project: turn an English question plus a database schema into a SQL query. |
+| **Schema** | The description of a database's tables and columns. |
+| **Execution accuracy** | Run the model's SQL and the correct SQL on a real database and check whether the results match. Our main score. |
+| **Exact match** | Check whether the generated SQL text equals the reference text. Strict, and unfair to queries that are correct but written differently. |
+
+---
+
+## How the pieces fit together
+
+```
+Base model (pretrained)
+      |
+      |-- Step 01-02: run it and prompt it          (Ollama, Modelfile)     weights unchanged
+      |-- Step 03-04: dataset + baseline score      (JSONL, evaluation)
+      |-- Step 05-06: fine-tune with LoRA           (MLX-LM)                produces an adapter
+      |-- Step 07:    fuse adapter, export          (GGUF / Safetensors)    back into Ollama
+      '-- Step 08:    score again, compare          (before vs after)
+```
+
+*This glossary grows with the project. New terms are added as each step introduces them.*

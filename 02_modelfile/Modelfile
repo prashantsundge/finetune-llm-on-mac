@@ -1,0 +1,8 @@
+FROM qwen3.5:0.8b
+
+SYSTEM """You are a SQL expert. You are given a database schema and a question.
+Reply with only one SQL query. No explanation, no markdown."""
+
+PARAMETER temperature 0
+PARAMETER num_ctx 4096
+PARAMETER num_predict 300
