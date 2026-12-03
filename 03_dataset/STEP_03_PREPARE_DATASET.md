@@ -2,7 +2,7 @@
 
 # Step 03: Choose and prepare the dataset
 
-> **Reading order:** document 6 of 7. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 6 of 8. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** download a public text-to-SQL dataset, clean it, and save it in the exact format the fine-tuning tool expects.
 

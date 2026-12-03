@@ -29,13 +29,18 @@ Read the documents in this order. Every document has Previous and Next links at 
 5. [Step 02: Modelfile](02_modelfile/STEP_02_MODELFILE.md)
 6. [Step 03: Prepare the dataset](03_dataset/STEP_03_PREPARE_DATASET.md)
 7. [Step 04: Baseline evaluation](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md)
+8. [Step 05: First LoRA fine-tune](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
 
 ## Results so far
 
-| Stage | Model | Accuracy on 200 unseen test questions |
+Accuracy on 200 unseen test questions, scored by running the SQL and comparing results.
+
+| Stage | Model | Accuracy |
 |---|---|---|
-| Before fine-tuning | `qwen3.5:0.8b` | 56.5% |
-| After fine-tuning | | Coming in Step 05 |
+| Base model | `Qwen3.5-0.8B` (MLX, full precision) | 64.0% |
+| First LoRA fine-tune (Step 05) | same model + 3.6 MB adapter | 64.5% |
+
+The first fine-tune did **not** improve accuracy: it fixed 24 questions and broke 23. [Step 05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) explains why, and Step 06 works on doing better. Results here are reported as measured, including the ones that did not work.
 
 ## The steps
 
@@ -48,8 +53,8 @@ Each folder has one guide (named after its step) with the commands, the code exp
 | [02](02_modelfile/STEP_02_MODELFILE.md) | Build your own model with a Modelfile | System prompts, parameters, prompting vs fine-tuning | Done |
 | [03](03_dataset/STEP_03_PREPARE_DATASET.md) | Choose and prepare the dataset | JSONL, chat format, train/validation/test split, data cleaning | Done |
 | [04](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | Measure the baseline | Evaluation, execution accuracy, error analysis | Done |
-| 05 | First LoRA fine-tune | LoRA, rank, learning rate, loss curves | Planned |
-| 06 | Experiments | Overfitting, hyperparameters, LoRA vs QLoRA | Planned |
+| [05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | First LoRA fine-tune | LoRA, chat templates, memory limits, loss vs accuracy | Done |
+| 06 | Experiments: making the fine-tune actually help | Bigger test set, adapter strength, layers, checkpoints | Next |
 | 07 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
 | 08 | Before vs after | Honest reporting of results | Planned |
 

@@ -2,7 +2,7 @@
 
 # Step 01: Run a local model and talk to it from Python
 
-> **Reading order:** document 4 of 7. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 4 of 8. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** get a small language model running on your own Mac, chat with it in the terminal, then call it from a Python script. No cloud, no API key, no cost.
 

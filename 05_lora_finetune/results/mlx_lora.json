@@ -1,0 +1,1845 @@
+{
+  "summary": {
+    "name": "mlx_lora",
+    "model": "mlx-community/Qwen3.5-0.8B-bf16",
+    "adapter": "05_lora_finetune/adapters",
+    "questions": 200,
+    "correct": 129,
+    "accuracy_percent": 64.5,
+    "invalid_sql": 15,
+    "wrong_result": 56,
+    "seconds": 30.0,
+    "by_complexity": {
+      "basic SQL": {
+        "correct": 84,
+        "total": 113
+      },
+      "aggregation": {
+        "correct": 27,
+        "total": 45
+      },
+      "multiple_joins": {
+        "correct": 0,
+        "total": 3
+      },
+      "single join": {
+        "correct": 14,
+        "total": 24
+      },
+      "subqueries": {
+        "correct": 2,
+        "total": 6
+      },
+      "window functions": {
+        "correct": 1,
+        "total": 8
+      },
+      "set operations": {
+        "correct": 1,
+        "total": 1
+      }
+    }
+  },
+  "results": [
+    {
+      "id": 277,
+      "context": "CREATE TABLE MilitaryEquipment (equipment_id INT, name VARCHAR(255), region VARCHAR(255), maintenance_cost FLOAT); INSERT INTO MilitaryEquipment (equipment_id, name, region, maintenance_cost) VALUES (1, 'Tank A', 'Pacific', 5000), (2, 'Helicopter B', 'Pacific', 7000), (3, 'Ship C', 'Atlantic', 4000);",
+      "question": "What are the names and maintenance costs of all military equipment in the Atlantic region with a maintenance cost less than $5000?",
+      "sql": "SELECT name, maintenance_cost FROM MilitaryEquipment WHERE region = 'Atlantic' AND maintenance_cost < 5000;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT equipment_name, maintenance_cost FROM MilitaryEquipment WHERE region = 'Atlantic' AND maintenance_cost < 5000;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 4049,
+      "context": "CREATE TABLE asian_sites (site_id INT, name VARCHAR(255), city VARCHAR(255), type VARCHAR(255)); INSERT INTO asian_sites (site_id, name, city, type) VALUES (1, 'Todai-ji Temple', 'Nara', 'historical'), (2, 'Gyeongbokgung Palace', 'Seoul', 'historical');",
+      "question": "List the number of cultural heritage sites in Tokyo and Seoul.",
+      "sql": "SELECT city, COUNT(*) FROM asian_sites WHERE city IN ('Tokyo', 'Seoul') AND type = 'historical' GROUP BY city;",
+      "complexity": "aggregation",
+      "predicted": "SELECT COUNT(*) FROM asian_sites WHERE city IN ('Nara', 'Seoul');",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2897,
+      "context": "CREATE TABLE mobile_subscribers (subscriber_id INT, region_id INT); INSERT INTO mobile_subscribers (subscriber_id, region_id) VALUES (1, 1), (2, 2), (3, 3), (4, 4), (5, 1), (6, 2), (7, 3), (8, 4); CREATE TABLE broadband_subscribers (subscriber_id INT, region_id INT); INSERT INTO broadband_subscribers (subscriber_id, region_id) VALUES (9, 1), (10, 2), (11, 3), (12, 4), (13, 1), (14, 2), (15, 3), (16, 4); CREATE TABLE regions (region_id INT, region_name VARCHAR(20)); INSERT INTO regions (region_id, region_name) VALUES (1, 'North'), (2, 'South'), (3, 'East'), (4, 'West');",
+      "question": "Calculate the percentage of mobile and broadband subscribers in each region.",
+      "sql": "SELECT r.region_name, (COUNT(m.subscriber_id) * 100.0 / (COUNT(m.subscriber_id) + COUNT(b.subscriber_id))) AS mobile_percentage, (COUNT(b.subscriber_id) * 100.0 / (COUNT(m.subscriber_id) + COUNT(b.subscriber_id))) AS broadband_percentage FROM regions r LEFT JOIN mobile_subscribers m ON r.region_id = m.region_id LEFT JOIN broadband_subscribers b ON r.region_id = b.region_id GROUP BY r.region_id;",
+      "complexity": "multiple_joins",
+      "predicted": "SELECT region_id, region_name, COUNT(*) OVER (PARTITION BY region_id) as total_subscribers, COUNT(*) OVER (PARTITION BY region_id) as mobile_subscribers, COUNT(*) OVER (PARTITION BY region_id) as broadband_subscribers FROM mobile_subscribers UNION SELECT region_id, region_name, COUNT(*) OVER (PARTITION BY region_id) as total_subscribers, COUNT(*) OVER (PARTITION BY region_id) as mobile_subscribers, COUNT(*) OVER (PARTITION BY region_id) as broadband_subscribers FROM broadband_subscribers;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 4141,
+      "context": "CREATE TABLE Employees (EmployeeID INT, Department VARCHAR(20), Salary FLOAT); INSERT INTO Employees (EmployeeID, Department, Salary) VALUES (1, 'Marketing', 75000.0), (2, 'Marketing', 80000.0), (3, 'IT', 85000.0);",
+      "question": "What is the total salary expense for the company?",
+      "sql": "SELECT SUM(Salary) FROM Employees;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(Salary) FROM Employees;",
+      "status": "correct"
+    },
+    {
+      "id": 983,
+      "context": "CREATE TABLE sales_2 (id INT, product VARCHAR(20), size INT, quantity INT, country VARCHAR(20)); INSERT INTO sales_2 VALUES (1, 'shoes', 8, 200, 'UK'), (2, 'shoes', 9, 150, 'UK'), (3, 'shoes', 7, 100, 'UK');",
+      "question": "What is the total quantity of size 8 and size 9 women's shoes sold in the United Kingdom?",
+      "sql": "SELECT SUM(s.quantity) FROM sales_2 s WHERE s.product = 'shoes' AND s.size IN (8, 9) AND s.country = 'UK';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(quantity) FROM sales_2 WHERE size = 8 AND country = 'UK' AND product = 'shoes';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2676,
+      "context": "CREATE TABLE SocialImpactInvestments (InvestmentID INT, InvestmentDate DATE, Sector VARCHAR(20), ESGScore INT, InvestorCountry VARCHAR(20)); INSERT INTO SocialImpactInvestments VALUES (1, '2021-01-01', 'Agriculture', 86, 'France'), (2, '2021-02-01', 'Healthcare', 75, 'Germany'), (3, '2021-03-01', 'Agriculture', 82, 'France');",
+      "question": "List all social impact investments in the Agriculture sector with ESG scores above 85, ordered by investment date and ESG score, including only investments made by French investors.",
+      "sql": "SELECT * FROM SocialImpactInvestments WHERE Sector = 'Agriculture' AND ESGScore > 85 AND InvestorCountry = 'France' ORDER BY InvestmentDate, ESGScore DESC;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT InvestmentID, InvestmentDate, Sector, ESGScore, InvestorCountry FROM SocialImpactInvestments WHERE Sector = 'Agriculture' AND ESGScore > 85 AND InvestorCountry = 'France' ORDER BY InvestmentDate, ESGScore;",
+      "status": "correct"
+    },
+    {
+      "id": 2715,
+      "context": "CREATE TABLE donations (id INT, donor_id INT, amount INT); CREATE TABLE donors (id INT, name VARCHAR(30), cause_area VARCHAR(20)); INSERT INTO donors (id, name, cause_area) VALUES (1, 'Sana', 'education'), (2, 'Jamal', 'health'), (3, 'Lila', 'health'), (4, 'Hamza', 'education'); INSERT INTO donations (id, donor_id, amount) VALUES (1, 1, 500), (2, 1, 500), (3, 2, 700), (4, 3, 800), (5, 4, 500);",
+      "question": "Show the number of unique donors for each cause area, excluding any duplicates.",
+      "sql": "SELECT cause_area, COUNT(DISTINCT donor_id) FROM donations JOIN donors ON donations.donor_id = donors.id GROUP BY cause_area;",
+      "complexity": "single join",
+      "predicted": "SELECT d.name, d.cause_area, COUNT(DISTINCT d.id) as num_donors FROM donors d JOIN (SELECT donor_id, COUNT(*) as num FROM donations GROUP BY donor_id) sub ON d.id = sub.donor_id GROUP BY d.cause_area;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2363,
+      "context": "CREATE TABLE products (product_id INT, product_name VARCHAR(100), sales INT, certification VARCHAR(20)); INSERT INTO products VALUES (1, 'Mascara', 5000, 'cruelty-free'), (2, 'Lipstick', 7000, 'not_certified'), (3, 'Foundation', 6000, 'cruelty-free'); CREATE TABLE regions (region_id INT, region_name VARCHAR(50)); INSERT INTO regions VALUES (1, 'Canada'), (2, 'USA');",
+      "question": "What are the top 3 cruelty-free certified cosmetic products by sales in Canada?",
+      "sql": "SELECT product_name, sales FROM products WHERE certification = 'cruelty-free' ORDER BY sales DESC LIMIT 3;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT product_name, sales FROM products INNER JOIN regions ON products.product_id = regions.region_id WHERE certification = 'cruelty-free' AND region_name = 'Canada' ORDER BY sales DESC LIMIT 3;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 613,
+      "context": "CREATE TABLE ProtectedHabitats (id INT, animal_id INT, size FLOAT, region VARCHAR(255)); INSERT INTO ProtectedHabitats (id, animal_id, size, region) VALUES (1, 1, 5.6, 'Africa'), (2, 2, 3.2, 'Asia'), (3, 3, 7.8, 'Africa');",
+      "question": "What is the total number of animals in protected habitats for each region?",
+      "sql": "SELECT region, COUNT(animal_id) FROM ProtectedHabitats GROUP BY region;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, COUNT(*) FROM ProtectedHabitats GROUP BY region;",
+      "status": "correct"
+    },
+    {
+      "id": 4166,
+      "context": "CREATE TABLE Hotels_Europe (id INT, name VARCHAR(50), price DECIMAL(5,2), city VARCHAR(50)); INSERT INTO Hotels_Europe (id, name, price, city) VALUES (1, 'Grand Hotel', 200.00, 'Paris'), (2, 'Hotel Colosseo', 350.00, 'Rome'), (3, 'Park Royal', 120.00, 'London'), (4, 'Hotel Versailles', 420.00, 'Paris');",
+      "question": "What is the average hotel price in each city in Europe?",
+      "sql": "SELECT city, AVG(price) as avg_price FROM Hotels_Europe GROUP BY city;",
+      "complexity": "aggregation",
+      "predicted": "SELECT city, AVG(price) FROM Hotels_Europe GROUP BY city;",
+      "status": "correct"
+    },
+    {
+      "id": 3043,
+      "context": "CREATE TABLE energy_efficiency (region VARCHAR(255), year INT, score INT); INSERT INTO energy_efficiency (region, year, score) VALUES ('Northeast', 2021, 85); INSERT INTO energy_efficiency (region, year, score) VALUES ('Midwest', 2021, 82);",
+      "question": "What was the average energy efficiency score for each region in 2021?",
+      "sql": "SELECT region, AVG(score) FROM energy_efficiency WHERE year = 2021 GROUP BY region;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, AVG(score) FROM energy_efficiency WHERE year = 2021 GROUP BY region;",
+      "status": "correct"
+    },
+    {
+      "id": 2245,
+      "context": "CREATE TABLE electric_trams (tram_id INT, service_date DATE, in_service INT); INSERT INTO electric_trams (tram_id, service_date, in_service) VALUES (1, '2021-01-01', 1), (2, '2021-01-02', 1), (3, '2021-01-03', 0);",
+      "question": "What is the number of electric trams in service in Istanbul in 2021?",
+      "sql": "SELECT COUNT(*) FROM electric_trams WHERE in_service = 1 AND service_date BETWEEN '2021-01-01' AND '2021-12-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM electric_trams WHERE service_date = '2021-01-01' AND in_service = 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1244,
+      "context": "CREATE TABLE energy_storage (region VARCHAR(255), capacity FLOAT, year INT); INSERT INTO energy_storage (region, capacity, year) VALUES ('California', 1000, 2018), ('California', 1200, 2019), ('Texas', 1500, 2018), ('Texas', 1800, 2019);",
+      "question": "What was the total energy storage capacity in California in 2018 and 2019?",
+      "sql": "SELECT SUM(capacity) as total_capacity, year FROM energy_storage WHERE region = 'California' GROUP BY year;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, capacity FROM energy_storage WHERE region = 'California' AND year IN (2018, 2019);",
+      "status": "wrong_result"
+    },
+    {
+      "id": 829,
+      "context": "CREATE TABLE Shipments (id INT, WarehouseId INT, Product VARCHAR(50), Quantity INT, Destination VARCHAR(50), ShippedDate DATE); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (1, 1, 'Laptop', 50, 'Toronto, Canada', '2022-01-01'); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (2, 1, 'Monitor', 75, 'Sydney, Australia', '2022-01-05'); INSERT INTO Shipments (id, WarehouseId, Product, Quantity, Destination, ShippedDate) VALUES (3, 2, 'Keyboard', 100, 'Berlin, Germany', '2022-01-07');",
+      "question": "What is the total quantity of items shipped per warehouse to each country?",
+      "sql": "SELECT WarehouseId, Destination, SUM(Quantity) AS TotalQuantity FROM Shipments GROUP BY WarehouseId, Destination;",
+      "complexity": "aggregation",
+      "predicted": "SELECT WarehouseId, Product, COUNT(DISTINCT Destination) AS Country, SUM(Quantity) AS TotalQuantity FROM Shipments GROUP BY WarehouseId, Product, Country;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 163,
+      "context": "CREATE TABLE Residential_Buildings (state VARCHAR(255), rating INT); INSERT INTO Residential_Buildings (state, rating) VALUES ('California', 80), ('Texas', 75), ('New York', 85);",
+      "question": "What is the average energy efficiency rating for residential buildings in the United States, grouped by state?",
+      "sql": "SELECT state, AVG(rating) AS avg_rating FROM Residential_Buildings GROUP BY state;",
+      "complexity": "aggregation",
+      "predicted": "SELECT state, AVG(rating) FROM Residential_Buildings GROUP BY state;",
+      "status": "correct"
+    },
+    {
+      "id": 4568,
+      "context": "CREATE TABLE agency (name VARCHAR(255), employees INT); CREATE TABLE employee (agency VARCHAR(255), salary DECIMAL(10,2)); INSERT INTO agency (name, employees) VALUES ('Department of Defense', 750000), ('Department of Veterans Affairs', 400000), ('Department of Health and Human Services', 650000), ('Department of Justice', 120000), ('Department of State', 80000); INSERT INTO employee (agency, salary) VALUES ('Department of Defense', 75000), ('Department of Defense', 80000), ('Department of Veterans Affairs', 50000), ('Department of Veterans Affairs', 55000), ('Department of Health and Human Services', 60000);",
+      "question": "What is the average salary of employees in each federal agency?",
+      "sql": "SELECT agency, AVG(salary) FROM employee GROUP BY agency;",
+      "complexity": "aggregation",
+      "predicted": "SELECT agency, AVG(salary) FROM employee GROUP BY agency;",
+      "status": "correct"
+    },
+    {
+      "id": 1499,
+      "context": "CREATE TABLE attendees (id INT, event_id INT, age INT); INSERT INTO attendees (id, event_id, age) VALUES (1, 101, 45), (2, 101, 47), (3, 101, 12), (4, 102, 52), (5, 102, 54), (6, 103, 10), (7, 103, 11), (8, 103, 13); CREATE TABLE events (id INT, name VARCHAR(255), type VARCHAR(255)); INSERT INTO events (id, name, type) VALUES (101, 'Family Workshop A', 'Workshop'), (102, 'Lecture Series 1', 'Lecture'), (103, 'Family Workshop B', 'Workshop');",
+      "question": "What is the average age of visitors who attended family workshops?",
+      "sql": "SELECT AVG(age) FROM attendees WHERE event_id IN (SELECT id FROM events WHERE type = 'Workshop');",
+      "complexity": "subqueries",
+      "predicted": "SELECT AVG(attendees.age) FROM attendees INNER JOIN events ON attendees.event_id = events.id WHERE events.type = 'Family Workshop';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 881,
+      "context": "CREATE TABLE ports (port_id INT, cargo_handling_time INT); INSERT INTO ports (port_id, cargo_handling_time) VALUES (1, 500), (2, 700), (3, 300);",
+      "question": "What is the total cargo handling time for all ports?",
+      "sql": "SELECT SUM(cargo_handling_time) FROM ports;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(cargo_handling_time) FROM ports;",
+      "status": "correct"
+    },
+    {
+      "id": 5251,
+      "context": "CREATE TABLE Rents (RentID int, BuildingID int, Rent int, City varchar(20), Sustainable varchar(5)); CREATE TABLE Buildings (BuildingID int, Certification varchar(20)); INSERT INTO Rents (RentID, BuildingID, Rent, City, Sustainable) VALUES (1, 1, 2000, 'San Francisco', 'Yes'); INSERT INTO Buildings (BuildingID, Certification) VALUES (1, 'Green');",
+      "question": "What is the maximum rent for sustainable buildings in San Francisco?",
+      "sql": "SELECT MAX(Rent) FROM Rents INNER JOIN Buildings ON Rents.BuildingID = Buildings.BuildingID WHERE Rents.City = 'San Francisco' AND Buildings.Certification IS NOT NULL;",
+      "complexity": "single join",
+      "predicted": "SELECT MAX(Rent) FROM Rents WHERE City = 'San Francisco' AND Sustainable = 'Yes';",
+      "status": "correct"
+    },
+    {
+      "id": 661,
+      "context": "CREATE TABLE bioprocess_engineers (id INT, name TEXT, age INT, gender TEXT, country TEXT); INSERT INTO bioprocess_engineers (id, name, age, gender, country) VALUES (1, 'Alice', 35, 'Female', 'Germany');",
+      "question": "What is the average age of female bioprocess engineers in Germany?",
+      "sql": "SELECT AVG(age) FROM bioprocess_engineers WHERE gender = 'Female' AND country = 'Germany';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(age) FROM bioprocess_engineers WHERE gender = 'Female' AND country = 'Germany';",
+      "status": "correct"
+    },
+    {
+      "id": 5017,
+      "context": "CREATE TABLE DailyWaterUsage (day DATE, usage INT);",
+      "question": "Determine the maximum water usage in a single day from 'DailyWaterUsage' table",
+      "sql": "SELECT MAX(usage) FROM DailyWaterUsage;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(usage) FROM DailyWaterUsage;",
+      "status": "correct"
+    },
+    {
+      "id": 4403,
+      "context": "CREATE TABLE student_open_pedagogy (student_id INT, project_count INT);",
+      "question": "What is the maximum number of open pedagogy projects per student?",
+      "sql": "SELECT student_id, MAX(project_count) as max_projects FROM student_open_pedagogy;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(project_count) FROM student_open_pedagogy;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1192,
+      "context": "CREATE TABLE Players (PlayerID INT PRIMARY KEY, Age INT, Gender VARCHAR(10), Country VARCHAR(50)); INSERT INTO Players (PlayerID, Age, Gender, Country) VALUES (1, 25, 'Male', 'USA'); INSERT INTO Players (PlayerID, Age, Gender, Country) VALUES (3, 32, 'Female', 'Mexico');",
+      "question": "What is the average age of female players?",
+      "sql": "SELECT AVG(Age) FROM Players WHERE Gender = 'Female';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(Age) FROM Players WHERE Gender = 'Female';",
+      "status": "correct"
+    },
+    {
+      "id": 5310,
+      "context": "CREATE TABLE Adoption (hotel_id INT, city TEXT, ai_chatbot BOOLEAN); INSERT INTO Adoption (hotel_id, city, ai_chatbot) VALUES (1, 'Berlin', TRUE), (2, 'Berlin', TRUE), (3, 'Berlin', FALSE);",
+      "question": "What is the percentage of hotels adopting 'AI chatbots' in 'Berlin'?",
+      "sql": "SELECT 100.0 * SUM(ai_chatbot) / COUNT(*) FROM Adoption WHERE city = 'Berlin';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT 100.0 * COUNT(*) / (SELECT COUNT(*) FROM Adoption WHERE city = 'Berlin' AND ai_chatbot = 'TRUE') as percentage FROM Adoption WHERE city = 'Berlin';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4562,
+      "context": "CREATE TABLE games (home_team VARCHAR(50), away_team VARCHAR(50), attendance INTEGER, goals_home INTEGER, goals_away INTEGER); INSERT INTO games (home_team, away_team, attendance, goals_home, goals_away) VALUES ('Barcelona', 'Real Madrid', 65000, 3, 1), ('Manchester United', 'Liverpool', 75000, 2, 0);",
+      "question": "What is the average number of goals scored per game by the home team in matches where the attendance was over 50,000?",
+      "sql": "SELECT AVG(goals_home) FROM games WHERE attendance > 50000;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(goals_home) FROM games WHERE attendance > 50000 AND home_team = 'Barcelona';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5475,
+      "context": "CREATE TABLE volunteer_hours (id INT, volunteer_id INT, hours DECIMAL, week INT); INSERT INTO volunteer_hours (id, volunteer_id, hours, week) VALUES (1, 1, 5.0, 1), (2, 2, 10.0, 1), (3, 3, 7.5, 1), (4, 1, 4.0, 2), (5, 3, 8.0, 2);",
+      "question": "What is the total number of hours volunteered per week, and how many volunteers volunteered during each week?",
+      "sql": "SELECT SUM(hours), COUNT(DISTINCT volunteer_id) FROM volunteer_hours GROUP BY week;",
+      "complexity": "aggregation",
+      "predicted": "SELECT week, COUNT(*) as total_volunteers FROM volunteer_hours GROUP BY week;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2334,
+      "context": "CREATE TABLE FanAttendance (GameID INT, TeamID INT, FanAttendance INT); INSERT INTO FanAttendance VALUES (1, 1, 5000), (2, 1, 5200), (3, 2, 6000), (4, 2, 6200);",
+      "question": "What is the average fan attendance per game for each team?",
+      "sql": "SELECT TeamID, AVG(FanAttendance) as AvgFanAttendance FROM FanAttendance GROUP BY TeamID;",
+      "complexity": "aggregation",
+      "predicted": "SELECT TeamID, AVG(FanAttendance) FROM FanAttendance GROUP BY TeamID;",
+      "status": "correct"
+    },
+    {
+      "id": 5362,
+      "context": "CREATE TABLE organic_farms (id INT, state VARCHAR(2), year INT, yield INT); INSERT INTO organic_farms (id, state, year, yield) VALUES (1, 'CA', 2020, 1500), (2, 'TX', 2020, 1200);",
+      "question": "What is the total yield of organic crops in California and Texas in 2020?",
+      "sql": "SELECT SUM(yield) FROM organic_farms WHERE state IN ('CA', 'TX') AND year = 2020;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(yield) FROM organic_farms WHERE state IN ('CA', 'TX') AND year = 2020;",
+      "status": "correct"
+    },
+    {
+      "id": 1271,
+      "context": "CREATE TABLE Players (PlayerID INT, PlayerAge INT, Game VARCHAR(50), Continent VARCHAR(50)); INSERT INTO Players (PlayerID, PlayerAge, Game, Continent) VALUES (1, 22, 'Fortnite', 'Asia'); INSERT INTO Players (PlayerID, PlayerAge, Game, Continent) VALUES (2, 25, 'Fortnite', 'Europe'); INSERT INTO Players (PlayerID, PlayerAge, Game, Continent) VALUES (3, 19, 'Fortnite', 'Asia'); INSERT INTO Players (PlayerID, PlayerAge, Game, Continent) VALUES (4, 28, 'Fortnite', 'Asia');",
+      "question": "What is the average age of players who have played Fortnite and are from Asia?",
+      "sql": "SELECT AVG(PlayerAge) as AvgAge FROM Players WHERE Game = 'Fortnite' AND Continent = 'Asia';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(Players.PlayerAge) FROM Players INNER JOIN (SELECT Game, COUNT(PlayerID) as Count FROM Players WHERE Game = 'Fortnite' AND Continent = 'Asia' GROUP BY Game) AS Subquery ON Players.Game = Subquery.Game AND Players.Continent = Subquery.Continent;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 1544,
+      "context": "CREATE TABLE projects (id INT, sector TEXT, location TEXT, funding_amount DECIMAL); INSERT INTO projects (id, sector, location, funding_amount) VALUES (1, 'Health', 'Asia', 10000.00), (2, 'Education', 'Africa', 15000.00);",
+      "question": "List all the unique sectors in which projects have been funded in Asia.",
+      "sql": "SELECT DISTINCT sector FROM projects WHERE location = 'Asia';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT sector FROM projects WHERE sector IN ('Health', 'Education') AND location = 'Asia';",
+      "status": "correct"
+    },
+    {
+      "id": 931,
+      "context": "CREATE TABLE co_ownership (id INT, property_tax FLOAT, city VARCHAR(20)); INSERT INTO co_ownership (id, property_tax, city) VALUES (1, 5000, 'Chicago'), (2, 7000, 'New York'), (3, 3000, 'Los Angeles');",
+      "question": "What is the minimum property tax for properties in the table 'co_ownership' that are located in the city of New York?",
+      "sql": "SELECT MIN(property_tax) FROM co_ownership WHERE city = 'New York';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(property_tax) FROM co_ownership WHERE city = 'New York';",
+      "status": "correct"
+    },
+    {
+      "id": 5262,
+      "context": "CREATE TABLE Research (StudyID int, StudyName varchar(50), Location varchar(50)); INSERT INTO Research (StudyID, StudyName, Location) VALUES (1, 'Autonomous Driving in Cities', 'Japan'), (2, 'Impact of Autonomous Driving on Traffic', 'USA'), (3, 'Safety of Autonomous Vehicles', 'Germany');",
+      "question": "Which autonomous driving research studies were conducted in Japan?",
+      "sql": "SELECT StudyName FROM Research WHERE Location = 'Japan';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT StudyName FROM Research WHERE Location = 'Japan';",
+      "status": "correct"
+    },
+    {
+      "id": 4066,
+      "context": "CREATE TABLE labor (employee_id INT, employee_name VARCHAR(50), department VARCHAR(20), hours_worked INT, productivity INT); INSERT INTO labor (employee_id, employee_name, department, hours_worked, productivity) VALUES (1, 'John Doe', 'coal', 160, 500), (2, 'Jane Doe', 'coal', 180, 600), (3, 'Mike Smith', 'gold', 165, 700), (4, 'Emma Johnson', 'copper', 170, 550);",
+      "question": "What is the average labor productivity in coal mining?",
+      "sql": "SELECT AVG(l.productivity) AS avg_productivity FROM labor l WHERE l.department = 'coal';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(l.productivity) FROM labor l WHERE l.department = 'coal';",
+      "status": "correct"
+    },
+    {
+      "id": 4829,
+      "context": "CREATE TABLE Player_Details (Player_ID INT, Player_Name VARCHAR(50), Country VARCHAR(50), Playtime INT, Game_Name VARCHAR(50)); INSERT INTO Player_Details (Player_ID, Player_Name, Country, Playtime, Game_Name) VALUES (1, 'Alex Rodriguez', 'Brazil', 210, 'Cybernetic Shift'), (2, 'Pia Johnson', 'South Africa', 360, 'Cybernetic Shift'), (3, 'Leila Ahmed', 'Egypt', 420, 'Cybernetic Shift'), (4, 'Hiroshi Tanaka', 'Japan', 180, 'Cybernetic Shift'), (5, 'Kim Nguyen', 'Vietnam', 300, 'Cybernetic Shift');",
+      "question": "What is the average playtime for all players who have played 'Cybernetic Shift'?",
+      "sql": "SELECT AVG(Playtime) FROM Player_Details WHERE Game_Name = 'Cybernetic Shift';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(Playtime) FROM Player_Details WHERE Game_Name = 'Cybernetic Shift';",
+      "status": "correct"
+    },
+    {
+      "id": 725,
+      "context": "CREATE TABLE rainfall_asia (country VARCHAR(20), year INT, rainfall DECIMAL(5,2)); INSERT INTO rainfall_asia VALUES ('AS', 2015, 12.1), ('AS', 2016, 12.3), ('AS', 2017, 12.5), ('AS', 2018, 12.7), ('AS', 2019, 12.9);",
+      "question": "What is the average annual rainfall in Asia for the last 5 years?",
+      "sql": "SELECT AVG(rainfall) FROM rainfall_asia WHERE country = 'AS' AND year BETWEEN 2015 AND 2019;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(railfall) FROM rainfall_asia WHERE year BETWEEN 2015 AND 2019;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 3396,
+      "context": "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50), age INT, city VARCHAR(50), region VARCHAR(50)); INSERT INTO users (id, name, age, city, region) VALUES (1, 'Alice', 30, 'New York', 'North America'); INSERT INTO users (id, name, age, city, region) VALUES (2, 'Bob', 25, 'San Francisco', 'North America'); INSERT INTO users (id, name, age, city, region) VALUES (3, 'Charlie', 65, 'Los Angeles', 'North America');",
+      "question": "Which users live in 'North America' and are in the 'Older' age group?",
+      "sql": "SELECT name FROM users WHERE region = 'North America' AND (CASE WHEN age > 30 THEN 'Older' ELSE 'Younger' END) = 'Older';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT id, name FROM users WHERE region = 'North America' AND age >= 60;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2014,
+      "context": "CREATE TABLE police_calls (id INT, call_date DATE, response_time INT); INSERT INTO police_calls (id, call_date, response_time) VALUES (1, '2022-01-01', 10), (2, '2022-01-02', 15), (3, '2022-01-03', 12);",
+      "question": "What was the minimum response time for police calls in January 2022?",
+      "sql": "SELECT MIN(response_time) FROM police_calls WHERE call_date BETWEEN '2022-01-01' AND '2022-01-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(response_time) FROM police_calls WHERE call_date BETWEEN '2022-01-01' AND '2022-01-31';",
+      "status": "correct"
+    },
+    {
+      "id": 3923,
+      "context": "CREATE TABLE Farmers (id INT, name VARCHAR, location VARCHAR, years_of_experience INT); INSERT INTO Farmers (id, name, location, years_of_experience) VALUES (1, 'Jamila Brown', 'Nairobi', 12), (2, 'Eduardo Rodriguez', 'Mexico City', 20), (3, 'Tran Nguyen', 'Ho Chi Minh City', 10), (4, 'Elif Kaya', 'Ankara', 8), (5, 'Liam Johnson', 'Sydney', 15);",
+      "question": "Which farmers have more than 10 years of experience in the agriculture database?",
+      "sql": "SELECT name FROM Farmers WHERE years_of_experience > 10;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT name FROM Farmers WHERE years_of_experience > 10;",
+      "status": "correct"
+    },
+    {
+      "id": 5207,
+      "context": "CREATE TABLE products (product_id INT, product_name VARCHAR(255), category VARCHAR(255), organic BOOLEAN, price DECIMAL(10, 2)); CREATE TABLE sales (sale_id INT, product_id INT, quantity INT, country VARCHAR(255)); INSERT INTO products (product_id, product_name, category, organic, price) VALUES (1, 'Organic Face Cream', 'Face Care', true, 35.00), (2, 'Regular Face Cream', 'Face Care', false, 25.00); INSERT INTO sales (sale_id, product_id, quantity, country) VALUES (1, 1, 50, 'USA'), (2, 2, 75, 'USA');",
+      "question": "Find the average price of organic face creams sold in the United States",
+      "sql": "SELECT AVG(products.price) FROM products JOIN sales ON products.product_id = sales.product_id WHERE products.organic = true AND sales.country = 'USA' AND category = 'Face Care';",
+      "complexity": "single join",
+      "predicted": "SELECT AVG(price) FROM products INNER JOIN sales ON products.product_id = sales.product_id WHERE products.organic = true AND sales.country = 'USA';",
+      "status": "correct"
+    },
+    {
+      "id": 884,
+      "context": "CREATE TABLE Providers (ID INT, Name TEXT, Type TEXT, FacilityType TEXT); INSERT INTO Providers VALUES (1, 'Dr. Smith', 'Doctor', 'Hospital'); INSERT INTO Providers VALUES (2, 'Jane Doe, RN', 'Nurse', 'Clinic'); INSERT INTO Providers VALUES (3, 'Mobile Medical Unit', 'Clinic', 'Mobile');",
+      "question": "Find the number of healthcare providers in each type of facility in the rural healthcare system.",
+      "sql": "SELECT FacilityType, COUNT(*) AS Total FROM Providers GROUP BY FacilityType;",
+      "complexity": "aggregation",
+      "predicted": "SELECT FacilityType, COUNT(*) FROM Providers WHERE FacilityType IN ('Hospital', 'Clinic') GROUP BY FacilityType;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5555,
+      "context": "CREATE TABLE Patients (PatientID INT, Age INT, Gender VARCHAR(10), Diagnosis VARCHAR(20), Location VARCHAR(20)); INSERT INTO Patients (PatientID, Age, Gender, Diagnosis, Location) VALUES (1, 35, 'Male', 'Asthma', 'Texas'); INSERT INTO Patients (PatientID, Age, Gender, Diagnosis, Location) VALUES (2, 42, 'Female', 'Asthma', 'Texas'); INSERT INTO Patients (PatientID, Age, Gender, Diagnosis, Location) VALUES (3, 50, 'Male', 'Diabetes', 'Urban'); INSERT INTO Patients (PatientID, Age, Gender, Diagnosis, Location) VALUES (4, 60, 'Female', 'Hypertension', 'Rural');",
+      "question": "What is the maximum age of patients diagnosed with Hypertension?",
+      "sql": "SELECT MAX(Age) FROM Patients WHERE Diagnosis = 'Hypertension';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(Age) FROM Patients WHERE Diagnosis = 'Hypertension';",
+      "status": "correct"
+    },
+    {
+      "id": 1335,
+      "context": "CREATE TABLE wells (well_id INT, well_name VARCHAR(50), location VARCHAR(50), production_date DATE, oil_production FLOAT); INSERT INTO wells (well_id, well_name, location, production_date, oil_production) VALUES (1, 'A1', 'North Sea', '2020-10-01', 150.5), (2, 'B2', 'North Sea', '2020-11-03', 125.8), (3, 'C3', 'North Sea', '2020-12-15', 175.6);",
+      "question": "What was the average daily production of oil in Q4 2020 for wells in the North Sea?",
+      "sql": "SELECT AVG(oil_production) FROM wells WHERE production_date BETWEEN '2020-10-01' AND '2020-12-31' AND location = 'North Sea';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(production) FROM wells WHERE location = 'North Sea' AND production_date BETWEEN '2020-04-01' AND '2020-12-31';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 2925,
+      "context": "CREATE TABLE TV_Shows (show_id INT, title VARCHAR(100), genre VARCHAR(50), viewership INT); INSERT INTO TV_Shows (show_id, title, genre, viewership) VALUES (1, 'ShowA', 'Comedy', 9000000); INSERT INTO TV_Shows (show_id, title, genre, viewership) VALUES (2, 'ShowB', 'Drama', 8000000); INSERT INTO TV_Shows (show_id, title, genre, viewership) VALUES (3, 'ShowC', 'Comedy', 10000000);",
+      "question": "What is the maximum viewership for TV shows in the Comedy genre?",
+      "sql": "SELECT title, MAX(viewership) FROM TV_Shows WHERE genre = 'Comedy' GROUP BY title;",
+      "complexity": "aggregation",
+      "predicted": "SELECT MAX(viewership) FROM TV_Shows WHERE genre = 'Comedy';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2002,
+      "context": "CREATE TABLE Donors (id INT, gender VARCHAR(10), donation_id INT); INSERT INTO Donors (id, gender, donation_id) VALUES (1, 'Male', 1001), (2, 'Female', 1002), (3, 'Male', 1003); CREATE TABLE Donations (id INT, donor_id INT, amount DECIMAL(10,2)); INSERT INTO Donations (id, donor_id, amount) VALUES (1001, 1, 50.00), (1002, 2, 75.00), (1003, 3, 100.00);",
+      "question": "What is the average amount donated by each gender?",
+      "sql": "SELECT g.gender, AVG(d.amount) as avg_donation FROM Donors g JOIN Donations d ON g.id = d.donor_id GROUP BY g.gender;",
+      "complexity": "single join",
+      "predicted": "SELECT gender, AVG(amount) FROM Donations JOIN Donors ON Donations.donor_id = Donors.id GROUP BY gender;",
+      "status": "correct"
+    },
+    {
+      "id": 4641,
+      "context": "CREATE TABLE DonorPrograms (donor_id INT, program_category VARCHAR(255), donation_date DATE); INSERT INTO DonorPrograms (donor_id, program_category, donation_date) VALUES (1, 'Education', '2021-07-02'), (2, 'Health', '2021-07-03'), (3, 'Environment', '2021-07-04'), (4, 'Education', '2021-08-05'), (5, 'Health', '2021-08-06'), (6, 'Arts', '2021-07-07'), (7, 'Arts', '2021-08-08');",
+      "question": "How many unique donors contributed to each program category in H2 2021?",
+      "sql": "SELECT program_category, COUNT(DISTINCT donor_id) as total_donors FROM DonorPrograms WHERE donation_date BETWEEN '2021-07-01' AND '2021-12-31' GROUP BY program_category;",
+      "complexity": "aggregation",
+      "predicted": "SELECT program_category, COUNT(DISTINCT donor_id) FROM DonorPrograms WHERE donation_date BETWEEN '2021-01-01' AND '2021-12-31' GROUP BY program_category;",
+      "status": "correct"
+    },
+    {
+      "id": 3308,
+      "context": "CREATE TABLE socially_responsible_lending (id INT PRIMARY KEY, loan_amount DECIMAL(10, 2), borrower_gender TEXT, lending_date DATE);",
+      "question": "What is the total amount of socially responsible loans issued to women in 2021?",
+      "sql": "SELECT SUM(loan_amount) FROM socially_responsible_lending WHERE borrower_gender = 'Female' AND lending_date BETWEEN '2021-01-01' AND '2021-12-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(loan_amount) FROM socially_responsible_lending WHERE borrower_gender = 'Women' AND lending_date = '2021-01-01';",
+      "status": "correct"
+    },
+    {
+      "id": 2041,
+      "context": "CREATE TABLE patients (id INT, name VARCHAR(100), community VARCHAR(50), mental_health_score INT); INSERT INTO patients (id, name, community, mental_health_score) VALUES (1, 'Alice', 'African American', 70), (2, 'Brian', 'Latinx', 65), (3, 'Carla', 'Asian American', 80);",
+      "question": "What is the average mental health score for patients from historically marginalized communities?",
+      "sql": "SELECT AVG(mental_health_score) FROM patients WHERE community IN ('African American', 'Latinx');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(mental_health_score) FROM patients WHERE community IN ('African American', 'Latinx', 'Asian American');",
+      "status": "wrong_result"
+    },
+    {
+      "id": 420,
+      "context": "CREATE TABLE circular_economy_initiatives (region VARCHAR(255), year INT, initiative_id INT); INSERT INTO circular_economy_initiatives (region, year, initiative_id) VALUES ('Latin America', 2020, 1), ('Latin America', 2020, 2), ('Latin America', 2020, 3);",
+      "question": "How many circular economy initiatives were implemented in the Latin America region in 2020?",
+      "sql": "SELECT COUNT(initiative_id) FROM circular_economy_initiatives WHERE region = 'Latin America' AND year = 2020;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM circular_economy_initiatives WHERE region = 'Latin America' AND year = 2020;",
+      "status": "correct"
+    },
+    {
+      "id": 1467,
+      "context": "CREATE TABLE council_members (id INT, city VARCHAR, job_title VARCHAR, salary FLOAT); INSERT INTO council_members (id, city, job_title, salary) VALUES (1, 'Chicago', 'City Council Member', 90000.00);",
+      "question": "What is the minimum salary of city council members in the city of Chicago?",
+      "sql": "SELECT MIN(salary) FROM council_members WHERE city = 'Chicago' AND job_title = 'City Council Member';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(salary) FROM council_members WHERE city = 'Chicago';",
+      "status": "correct"
+    },
+    {
+      "id": 899,
+      "context": "CREATE TABLE routes (line VARCHAR(10), station VARCHAR(20)); INSERT INTO routes (line, station) VALUES ('Red', 'Station X'), ('Red', 'Station Y'), ('Red', 'Station Z'); CREATE TABLE fares (station VARCHAR(20), revenue DECIMAL(10, 2)); INSERT INTO fares (station, revenue) VALUES ('Station X', 3000), ('Station X', 3500), ('Station Y', 2000), ('Station Z', 1500), ('Station Z', 1800);",
+      "question": "Which station on the 'Red' line has the lowest fare collection?",
+      "sql": "SELECT station, MIN(revenue) FROM fares WHERE station IN (SELECT station FROM routes WHERE line = 'Red') GROUP BY station;",
+      "complexity": "subqueries",
+      "predicted": "SELECT station, MIN(revenue) FROM fares WHERE station IN ('Station X', 'Station Y', 'Station Z') GROUP BY station ORDER BY MIN(revenue) DESC LIMIT 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4954,
+      "context": "CREATE TABLE sustainability_metrics (product_id INT, carbon_footprint FLOAT); INSERT INTO sustainability_metrics (product_id, carbon_footprint) VALUES (1, 5.0), (2, 7.5), (3, 3.0), (4, 6.0), (5, 4.5), (6, 8.0);",
+      "question": "What is the average carbon footprint of cosmetic products up to a given product_id?",
+      "sql": "SELECT product_id, carbon_footprint, AVG(carbon_footprint) OVER (ORDER BY product_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as running_avg_cf FROM sustainability_metrics;",
+      "complexity": "window functions",
+      "predicted": "SELECT AVG(sustainability_metrics.carbon_footprint) FROM sustainability_metrics WHERE sustainability_metrics.product_id <= 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4628,
+      "context": "CREATE TABLE shark_species (name VARCHAR(255), ocean VARCHAR(255)); INSERT INTO shark_species (name, ocean) VALUES ('Whale Shark', 'Indian Ocean'), ('Tiger Shark', 'Atlantic Ocean');",
+      "question": "How many shark species are found in the Indian Ocean?",
+      "sql": "SELECT COUNT(*) FROM shark_species WHERE ocean = 'Indian Ocean';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM shark_species WHERE ocean = 'Indian Ocean';",
+      "status": "correct"
+    },
+    {
+      "id": 1819,
+      "context": "CREATE TABLE songs (song_id INT, song_length FLOAT, genre TEXT); INSERT INTO songs VALUES (1, 450.3, 'Rock'), (2, 320.2, 'Pop'), (3, 500.5, 'Rock'), (4, 200.1, 'Jazz'), (5, 400.0, 'Rock');",
+      "question": "Find the top 3 longest songs in the Rock genre.",
+      "sql": "SELECT * FROM (SELECT song_id, song_length, genre, ROW_NUMBER() OVER (ORDER BY song_length DESC) AS row_num FROM songs WHERE genre = 'Rock') AS subquery WHERE row_num <= 3;",
+      "complexity": "window functions",
+      "predicted": "SELECT song_id, song_length, genre FROM songs WHERE genre = 'Rock' ORDER BY song_length DESC LIMIT 3;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4483,
+      "context": "CREATE TABLE Artists (name VARCHAR(255), age INT, art VARCHAR(255)); INSERT INTO Artists (name, age, art) VALUES ('Picasso', 91, 'Painter'), ('Van Gogh', 37, 'Painter'), ('Dali', 84, 'Painter');",
+      "question": "What is the average age of painters in the database?",
+      "sql": "SELECT AVG(age) FROM Artists WHERE art = 'Painter';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(age) FROM Artists WHERE art = 'Painter';",
+      "status": "correct"
+    },
+    {
+      "id": 4467,
+      "context": "CREATE TABLE fish_stock (species VARCHAR(255), year INT, stocking_density INT); INSERT INTO fish_stock (species, year, stocking_density) VALUES ('Salmon', 2021, 30), ('Tilapia', 2021, 50), ('Catfish', 2021, 40);",
+      "question": "What is the stocking density (fish per cubic meter) for each species in 2021?",
+      "sql": "SELECT species, AVG(stocking_density) as avg_density FROM fish_stock WHERE year = 2021 GROUP BY species;",
+      "complexity": "aggregation",
+      "predicted": "SELECT species, stocking_density FROM fish_stock WHERE year = 2021;",
+      "status": "correct"
+    },
+    {
+      "id": 872,
+      "context": "CREATE TABLE cases (case_id INT, case_open_date DATE, case_close_date DATE);",
+      "question": "How many cases were opened in 'july' 2019 and closed in 'october' 2019?",
+      "sql": "SELECT COUNT(*) FROM cases WHERE case_open_date BETWEEN '2019-07-01' AND '2019-07-31' AND case_close_date BETWEEN '2019-10-01' AND '2019-10-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM cases WHERE case_open_date BETWEEN '2019-07-01' AND '2019-07-31' AND case_close_date BETWEEN '2019-10-01' AND '2019-10-31';",
+      "status": "correct"
+    },
+    {
+      "id": 3034,
+      "context": "CREATE TABLE brands (brand_id INT, brand_name TEXT, is_cruelty_free BOOLEAN); INSERT INTO brands (brand_id, brand_name, is_cruelty_free) VALUES (1, 'Natural Beauty', true), (2, 'Cosmetics Inc.', false), (3, 'Vegan Cosmetics', true); CREATE TABLE sales (sale_id INT, brand_id INT, sale_quantity INT, sale_country TEXT); INSERT INTO sales (sale_id, brand_id, sale_quantity, sale_country) VALUES (1, 1, 700, 'UK'), (2, 2, 800, 'US'), (3, 3, 900, 'CA'), (4, 1, 600, 'DE'), (5, 2, 500, 'FR');",
+      "question": "What are the total sales for cruelty-free makeup brands in the United Kingdom?",
+      "sql": "SELECT SUM(s.sale_quantity) as total_sales FROM sales s JOIN brands b ON s.brand_id = b.brand_id WHERE b.is_cruelty_free = true AND s.sale_country = 'UK';",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(sales_quantity) FROM sales WHERE brand_id IN (SELECT brand_id FROM brands WHERE is_cruelty_free = true) AND sale_country = 'UK';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 4226,
+      "context": "CREATE TABLE waste (factory_id INT, industry VARCHAR(50), region VARCHAR(50), waste_generated INT);",
+      "question": "What is the total waste produced by the electronics industry in Africa?",
+      "sql": "SELECT SUM(waste_generated) FROM waste WHERE industry = 'electronics' AND region = 'Africa';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(waste_generated) FROM waste WHERE industry = 'electronics' AND region = 'Africa';",
+      "status": "correct"
+    },
+    {
+      "id": 2933,
+      "context": "CREATE TABLE marine_mammals (id INT PRIMARY KEY, name VARCHAR(255), species VARCHAR(255), population INT, conservation_status VARCHAR(255)); INSERT INTO marine_mammals (id, name, species, population, conservation_status) VALUES (1, 'Blue Whale', 'Balaenoptera musculus', 10000, 'Endangered'), (2, 'Dolphin', 'Tursiops truncatus', 60000, 'Least Concern');",
+      "question": "Count the number of endangered species in the table \"marine_mammals\"",
+      "sql": "SELECT COUNT(*) FROM marine_mammals WHERE conservation_status = 'Endangered';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM marine_mammals WHERE conservation_status = 'Endangered';",
+      "status": "correct"
+    },
+    {
+      "id": 2838,
+      "context": "CREATE TABLE green_cars (id INT, make VARCHAR(50), model VARCHAR(50), type VARCHAR(50), safety_rating INT);",
+      "question": "What is the minimum safety rating of electric vehicles in the 'green_cars' table?",
+      "sql": "SELECT MIN(safety_rating) FROM green_cars WHERE type = 'Electric';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(safety_rating) FROM green_cars WHERE type = 'electric';",
+      "status": "correct"
+    },
+    {
+      "id": 1105,
+      "context": "CREATE TABLE mars_missions (id INT, mission_name VARCHAR(255), agency VARCHAR(255)); INSERT INTO mars_missions (id, mission_name, agency) VALUES (1, 'Viking 1', 'NASA'); INSERT INTO mars_missions (id, mission_name, agency) VALUES (2, 'Mars 3', 'Roscosmos');",
+      "question": "What is the total number of spacecraft sent to Mars by any space agency?",
+      "sql": "SELECT COUNT(*) FROM mars_missions;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM mars_missions WHERE agency = 'NASA';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 3694,
+      "context": "CREATE TABLE country_reserves (country VARCHAR(50), reserves INT); INSERT INTO country_reserves (country, reserves) VALUES ('China', 44000), ('USA', 1300), ('Australia', 3800), ('India', 674), ('Brazil', 220);",
+      "question": "Which countries have rare earth element reserves greater than 2000?",
+      "sql": "SELECT country FROM country_reserves WHERE reserves > 2000;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT country FROM country_reserves WHERE reserves > 2000;",
+      "status": "correct"
+    },
+    {
+      "id": 4082,
+      "context": "CREATE TABLE Budget(year INT, department VARCHAR(20), amount INT); INSERT INTO Budget VALUES (2021, 'Healthcare', 7000000), (2021, 'Education', 5000000), (2022, 'Healthcare', 7800000), (2022, 'Education', 5300000), (2022, 'Education', 4800000);",
+      "question": "What is the minimum budget allocated for the 'Education' department in the year 2022?",
+      "sql": "SELECT MIN(amount) FROM Budget WHERE department = 'Education' AND year = 2022;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(amount) FROM Budget WHERE year = 2022 AND department = 'Education';",
+      "status": "correct"
+    },
+    {
+      "id": 798,
+      "context": "CREATE TABLE company (id INT, name TEXT, industry TEXT, founding_year INT, founder_gender TEXT, founder_race TEXT); INSERT INTO company (id, name, industry, founding_year, founder_gender, founder_race) VALUES (1, 'Diverse Health', 'Healthcare', 2015, 'Female', 'African American'); INSERT INTO company (id, name, industry, founding_year, founder_gender, founder_race) VALUES (2, 'Careforce', 'Healthcare', 2020, 'Male', 'Latino');",
+      "question": "Count the number of startups founded by underrepresented minorities in the healthcare industry",
+      "sql": "SELECT COUNT(*) FROM company WHERE industry = 'Healthcare' AND (founder_gender = 'Female' AND founder_race = 'African American') OR (founder_gender = 'Male' AND founder_race = 'Latino')",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM company WHERE industry = 'Healthcare' AND founder_gender = 'Underrepresented Minority';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1850,
+      "context": "CREATE TABLE Inventory (item_id INT, name VARCHAR(50), is_organic BOOLEAN, quantity INT); INSERT INTO Inventory (item_id, name, is_organic, quantity) VALUES (1, 'Apples', true, 100), (2, 'Broccoli', true, 50), (3, 'Beef', false, 75);",
+      "question": "What is the total quantity of organic ingredients in the inventory?",
+      "sql": "SELECT SUM(quantity) FROM Inventory WHERE is_organic = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(quantity) FROM Inventory WHERE is_organic = true;",
+      "status": "correct"
+    },
+    {
+      "id": 610,
+      "context": "CREATE TABLE community_projects (project_id INT, project_name TEXT, location TEXT, completion_year INT); INSERT INTO community_projects (project_id, project_name, location, completion_year) VALUES (1, 'Community Center', 'Southern Region, Caribbean', 2020); INSERT INTO community_projects (project_id, project_name, location, completion_year) VALUES (2, 'Park Renovation', 'Northern Region, Caribbean', 2019); INSERT INTO community_projects (project_id, project_name, location, completion_year) VALUES (3, 'Library Construction', 'Caribbean', 2020);",
+      "question": "What is the percentage of community development projects completed in 'Caribbean' in 2020?",
+      "sql": "SELECT (COUNT(*) * 100.0 / (SELECT COUNT(*) FROM community_projects WHERE location = 'Caribbean')) FROM community_projects WHERE completion_year = 2020 AND location = 'Caribbean';",
+      "complexity": "subqueries",
+      "predicted": "SELECT 100.0 * COUNT(*) / (SELECT COUNT(*) FROM community_projects WHERE completion_year = 2020 AND location = 'Caribbean') as percentage FROM community_projects;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4684,
+      "context": "CREATE TABLE test_drives (id INT, vehicle_type VARCHAR(10), avg_speed FLOAT); INSERT INTO test_drives (id, vehicle_type, avg_speed) VALUES (1, 'EV', 55.0), (2, 'Hybrid', 50.0), (3, 'EV', 60.0);",
+      "question": "What is the average speed of electric vehicles in the 'test_drives' table?",
+      "sql": "SELECT AVG(avg_speed) FROM test_drives WHERE vehicle_type = 'EV';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(avg_speed) FROM test_drives WHERE vehicle_type = 'EV';",
+      "status": "correct"
+    },
+    {
+      "id": 1983,
+      "context": "CREATE TABLE sports_events (event_id INT, year INT, sport VARCHAR(20)); INSERT INTO sports_events (event_id, year, sport) VALUES (1, 2017, 'Football'), (2, 2018, 'Basketball'), (3, 2018, 'Baseball');",
+      "question": "How many sports_events took place in '2018'?",
+      "sql": "SELECT COUNT(*) FROM sports_events WHERE year = 2018;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM sports_events WHERE year = 2018;",
+      "status": "correct"
+    },
+    {
+      "id": 2981,
+      "context": "CREATE TABLE research_stations (station_id INT, station_name VARCHAR(30), region_id INT); INSERT INTO research_stations (station_id, station_name, region_id) VALUES (1, 'Station A', 1), (2, 'Station B', 2), (3, 'Station C', 3);",
+      "question": "List all the marine research stations and their respective regions",
+      "sql": "SELECT station_name, region_id FROM research_stations;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT station_name, region_id FROM research_stations;",
+      "status": "correct"
+    },
+    {
+      "id": 2433,
+      "context": "CREATE TABLE water_usage(customer_id INT, region VARCHAR(50), usage FLOAT, year INT, month INT); INSERT INTO water_usage(customer_id, region, usage, year, month) VALUES (1, 'San Francisco', 15.3, 2020, 1), (2, 'San Francisco', 14.8, 2020, 2);",
+      "question": "What is the average monthly water usage for residential customers in the San Francisco region for the year 2020?",
+      "sql": "SELECT AVG(usage) FROM water_usage WHERE region = 'San Francisco' AND year = 2020 GROUP BY month;",
+      "complexity": "aggregation",
+      "predicted": "SELECT AVG(usage) FROM water_usage WHERE customer_id = 1 AND region = 'San Francisco' AND year = 2020 AND month IN (1, 2);",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2543,
+      "context": "CREATE TABLE water_usage(state VARCHAR(20), year INT, consumption INT); INSERT INTO water_usage(state, year, consumption) VALUES ('California', 2015, 30000), ('California', 2016, 32000), ('California', 2017, 34000), ('California', 2018, 36000), ('California', 2019, 38000);",
+      "question": "What is the total water consumption in California in 2020?",
+      "sql": "SELECT SUM(consumption) FROM water_usage WHERE state = 'California' AND year = 2020;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(consumption) FROM water_usage WHERE state = 'California' AND year = 2020;",
+      "status": "correct"
+    },
+    {
+      "id": 2023,
+      "context": "CREATE TABLE carbon_pricing (country VARCHAR(255), year INT, revenue FLOAT); INSERT INTO carbon_pricing (country, year, revenue) VALUES ('Canada', 2021, 34.5), ('Canada', 2022, 37.2);",
+      "question": "What is the total carbon pricing revenue for Canada in 2021?",
+      "sql": "SELECT revenue FROM carbon_pricing WHERE country = 'Canada' AND year = 2021;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(revenue) FROM carbon_pricing WHERE country = 'Canada' AND year = 2021;",
+      "status": "correct"
+    },
+    {
+      "id": 1064,
+      "context": "CREATE TABLE ai_projects (id INT, country VARCHAR(255), budget DECIMAL(10, 2)); INSERT INTO ai_projects (id, country, budget) VALUES (1, 'Germany', 400000.00), (2, 'France', 350000.00), (3, 'UK', 300000.00), (4, 'Spain', 450000.00);",
+      "question": "What is the minimum budget for an AI project in Europe?",
+      "sql": "SELECT MIN(budget) FROM ai_projects WHERE country = 'UK';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(budget) FROM ai_projects WHERE country IN ('Germany', 'France', 'UK', 'Spain');",
+      "status": "correct"
+    },
+    {
+      "id": 1529,
+      "context": "CREATE TABLE regional_commands (command_id INT, command_name VARCHAR(50)); CREATE TABLE peacekeeping_operations (operation_id INT, operation_name VARCHAR(50), command_id INT); INSERT INTO regional_commands VALUES (1, 'AFRICOM'), (2, 'CENTCOM'), (3, 'EUCOM'); INSERT INTO peacekeeping_operations VALUES (1, 'MINUSTAH', 1), (2, 'UNMIL', 1), (3, 'MONUSCO', 2), (4, 'UNMISS', 3), (5, 'MINUSMA', 2);",
+      "question": "How many peacekeeping operations were conducted by each regional command in the 'peacekeeping_operations' and 'regional_commands' tables?",
+      "sql": "SELECT r.command_name, COUNT(p.operation_id) as operations_conducted FROM regional_commands r JOIN peacekeeping_operations p ON r.command_id = p.command_id GROUP BY r.command_name;",
+      "complexity": "single join",
+      "predicted": "SELECT command_name, COUNT(*) as num_operations FROM peacekeeping_operations JOIN regional_commands ON peacekeeping_operations.command_id = regional_commands.command_id GROUP BY command_name;",
+      "status": "correct"
+    },
+    {
+      "id": 385,
+      "context": "CREATE TABLE marine_sites (site_id INT, site_name TEXT, max_depth FLOAT); INSERT INTO marine_sites (site_id, site_name, max_depth) VALUES (1, 'Research Site A', 3000.5), (2, 'Research Site B', 5500.2), (3, 'Research Site C', 2000.0);",
+      "question": "What is the average depth of all marine life research sites?",
+      "sql": "SELECT AVG(max_depth) FROM marine_sites;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(max_depth) FROM marine_sites;",
+      "status": "correct"
+    },
+    {
+      "id": 3400,
+      "context": "CREATE TABLE circular_economy (id INT, garment VARCHAR(20), garment_category VARCHAR(20)); INSERT INTO circular_economy (id, garment, garment_category) VALUES (1, 'recycled_sweater', 'sweaters'), (2, 'upcycled_jeans', 'jeans'), (3, 'refurbished_shoes', 'shoes'), (4, 'vintage_dress', 'dresses');",
+      "question": "Identify the number of unique garment categories in the 'circular_economy' table.",
+      "sql": "SELECT COUNT(DISTINCT garment_category) FROM circular_economy;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(DISTINCT garment_category) FROM circular_economy;",
+      "status": "correct"
+    },
+    {
+      "id": 942,
+      "context": "CREATE TABLE emissions (collection VARCHAR(20), co2_emissions INT); INSERT INTO emissions (collection, co2_emissions) VALUES ('Spring 2021', 10000), ('Fall 2021', 12000), ('Winter 2021', 15000), ('Spring 2022', 18000);",
+      "question": "What is the average CO2 emissions for the garment manufacturing process for each collection?",
+      "sql": "SELECT collection, AVG(co2_emissions) FROM emissions GROUP BY collection;",
+      "complexity": "aggregation",
+      "predicted": "SELECT collection, AVG(co2_emissions) FROM emissions GROUP BY collection;",
+      "status": "correct"
+    },
+    {
+      "id": 2369,
+      "context": "CREATE TABLE balances (id INT, risk_level VARCHAR(10), region VARCHAR(20), balance DECIMAL(15, 2)); INSERT INTO balances (id, risk_level, region, balance) VALUES (1, 'high', 'Africa', 200000.00), (2, 'medium', 'Europe', 150000.00), (3, 'low', 'North America', 100000.00), (4, 'high', 'Asia-Pacific', 300000.00);",
+      "question": "What is the maximum balance for high-risk accounts in the Africa region?",
+      "sql": "SELECT MAX(balance) FROM balances WHERE risk_level = 'high' AND region = 'Africa';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(balance) FROM balances WHERE risk_level = 'high' AND region = 'Africa';",
+      "status": "correct"
+    },
+    {
+      "id": 4677,
+      "context": "CREATE TABLE Europe_Wind_Energy (project VARCHAR(255), capacity INT); INSERT INTO Europe_Wind_Energy (project, capacity) VALUES ('Windfarm A', 10000), ('Windfarm B', 12000), ('Windfarm C', 8000);",
+      "question": "Show the wind energy projects in Europe, sorted by the capacity in descending order.",
+      "sql": "SELECT project, capacity FROM Europe_Wind_Energy ORDER BY capacity DESC;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT project, capacity FROM Europe_Wind_Energy ORDER BY capacity DESC;",
+      "status": "correct"
+    },
+    {
+      "id": 3419,
+      "context": "CREATE TABLE Infrastructure (id INT, type VARCHAR(50), location VARCHAR(50), resilience_score FLOAT);",
+      "question": "What is the maximum resilience score of all infrastructure in the city of Tokyo, Japan?",
+      "sql": "SELECT MAX(resilience_score) FROM Infrastructure WHERE location = 'Tokyo';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(resilience_score) FROM Infrastructure WHERE location = 'Tokyo';",
+      "status": "correct"
+    },
+    {
+      "id": 2428,
+      "context": "CREATE TABLE public_transport (transport_id INT, trip_duration INT); INSERT INTO public_transport (transport_id, trip_duration) VALUES (1, 30), (2, 45), (3, 60), (4, 75);",
+      "question": "What is the maximum trip duration for public transportation in Berlin?",
+      "sql": "SELECT MAX(trip_duration) as max_duration FROM public_transport;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(trip_duration) FROM public_transport;",
+      "status": "correct"
+    },
+    {
+      "id": 1353,
+      "context": "CREATE TABLE community_workers (worker_id INT, worker_name VARCHAR(50), community_type VARCHAR(50), patients_served INT, year INT); INSERT INTO community_workers (worker_id, worker_name, community_type, patients_served, year) VALUES (1, 'John Doe', 'African American', 50, 2021), (2, 'Jane Smith', 'Hispanic', 75, 2021), (3, 'Alice Johnson', 'LGBTQ+', 60, 2021), (4, 'Bob Brown', 'Rural', 40, 2021), (5, 'Maria Garcia', 'Asian', 45, 2021), (6, 'David Kim', 'Native American', 35, 2021);",
+      "question": "Which community health workers have served the most patients from underrepresented communities in the last year?",
+      "sql": "SELECT community_type, worker_name, SUM(patients_served) as total_patients_served FROM community_workers WHERE year = 2021 AND community_type IN ('African American', 'Hispanic', 'LGBTQ+') GROUP BY community_type, worker_name ORDER BY total_patients_served DESC;",
+      "complexity": "aggregation",
+      "predicted": "SELECT community_workers.worker_name, community_workers.community_type, community_workers.patients_served, COUNT(community_workers.worker_id) as total_patients FROM community_workers WHERE community_workers.community_type IN ('LGBTQ+', 'Native American', 'LGBTQ+', 'Native American') AND community_workers.year = 2021 GROUP BY community_workers.community_type, community_workers.worker_name ORDER BY total_patients DESC LIMIT 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4633,
+      "context": "CREATE TABLE lipsticks(product_name TEXT, product_type TEXT, vegan BOOLEAN, sale_country TEXT); INSERT INTO lipsticks(product_name, product_type, vegan, sale_country) VALUES ('Matte Lipstick', 'lipsticks', true, 'US');",
+      "question": "Count the number of vegan lipsticks sold in the US.",
+      "sql": "SELECT COUNT(*) FROM lipsticks WHERE product_type = 'lipsticks' AND vegan = true AND sale_country = 'US';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM lipsticks WHERE vegan = true AND sale_country = 'US';",
+      "status": "correct"
+    },
+    {
+      "id": 1184,
+      "context": "CREATE TABLE disputes (dispute_id INT, type VARCHAR(20), resolution_method VARCHAR(20), success BOOLEAN); INSERT INTO disputes (dispute_id, type, resolution_method, success) VALUES (1, 'Civil', 'Mediation', true), (2, 'Criminal', 'Restorative Justice', false), (3, 'Civil', 'Arbitration', true);",
+      "question": "What is the success rate of alternative dispute resolution methods, by type and resolution method?",
+      "sql": "SELECT disputes.type, disputes.resolution_method, AVG(disputes.success) as success_rate FROM disputes GROUP BY disputes.type, disputes.resolution_method;",
+      "complexity": "aggregation",
+      "predicted": "SELECT type, resolution_method, COUNT(*) OVER (PARTITION BY type, resolution_method) as count, COUNT(*) FILTER (WHERE success = true) as success_count FROM disputes GROUP BY type, resolution_method;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2668,
+      "context": "CREATE TABLE crimes (id INT, city VARCHAR(20), year INT, violent_crime BOOLEAN); INSERT INTO crimes (id, city, year, violent_crime) VALUES (1, 'Miami', 2019, true), (2, 'Miami', 2019, false), (3, 'Miami', 2019, true);",
+      "question": "What is the percentage of crimes reported in the city of Miami that were violent crimes in the year 2019?",
+      "sql": "SELECT (COUNT(*) FILTER (WHERE violent_crime)) * 100.0 / COUNT(*) FROM crimes WHERE city = 'Miami' AND year = 2019;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT 100.0 * COUNT(*) / (SELECT COUNT(*) FROM crimes WHERE city = 'Miami' AND year = 2019) as percentage FROM crimes WHERE city = 'Miami' AND year = 2019;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1013,
+      "context": "CREATE TABLE Restaurants (id INT, name VARCHAR(50), city VARCHAR(20)); CREATE TABLE Menu (id INT, restaurant_id INT, dish VARCHAR(50), category VARCHAR(20), price DECIMAL(5,2)); INSERT INTO Restaurants (id, name, city) VALUES (1, 'VeganVibes', 'San Francisco'); INSERT INTO Menu (id, restaurant_id, dish, category, price) VALUES (1, 1, 'Tofu Stir Fry', 'Vegan', 9.99);",
+      "question": "What is the minimum price of vegan dishes in San Francisco?",
+      "sql": "SELECT MIN(price) FROM Menu JOIN Restaurants ON Menu.restaurant_id = Restaurants.id WHERE Restaurants.city = 'San Francisco' AND category = 'Vegan';",
+      "complexity": "single join",
+      "predicted": "SELECT MIN(price) FROM Menu WHERE restaurant_id = (SELECT id FROM Restaurants WHERE name = 'VeganVibes') AND category = 'Vegan';",
+      "status": "correct"
+    },
+    {
+      "id": 1402,
+      "context": "CREATE TABLE project_south_america (project_name TEXT, type TEXT, capacity NUMERIC); INSERT INTO project_south_america (project_name, type, capacity) VALUES ('Hydro Dam A', 'Hydro', 15000), ('Hydro Dam B', 'Hydro', 16000), ('Solar Park C', 'Solar', 5000), ('Wind Farm D', 'Wind', 8000);",
+      "question": "What is the combined energy output of all hydro power projects in South America?",
+      "sql": "SELECT SUM(capacity) FROM project_south_america WHERE type = 'Hydro';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(capacity) FROM project_south_america WHERE type = 'Hydro';",
+      "status": "correct"
+    },
+    {
+      "id": 116,
+      "context": "CREATE TABLE factories (factory_id INT, name VARCHAR(100), location VARCHAR(100), certified BOOLEAN); CREATE TABLE employees (employee_id INT, factory_id INT, name VARCHAR(100), position VARCHAR(100), salary INT); INSERT INTO factories (factory_id, name, location, certified) VALUES (1, 'ABC Factory', 'New York', TRUE), (2, 'XYZ Factory', 'California', FALSE), (3, 'LMN Factory', 'Texas', TRUE), (4, 'PQR Factory', 'Canada', FALSE); INSERT INTO employees (employee_id, factory_id, name, position, salary) VALUES (1, 1, 'John Doe', 'Engineer', 70000), (2, 1, 'Jane Smith', 'Manager', 80000), (3, 2, 'Mike Johnson', 'Operator', 60000), (4, 3, 'Sara Brown', 'Engineer', 75000), (5, 3, 'David Williams', 'Manager', 85000), (6, 4, 'Emily Davis', 'Engineer', 90000);",
+      "question": "What is the average salary of employees in factories with a certain certification?",
+      "sql": "SELECT AVG(employees.salary) FROM factories INNER JOIN employees ON factories.factory_id = employees.factory_id WHERE factories.certified = TRUE;",
+      "complexity": "single join",
+      "predicted": "SELECT AVG(employees.salary) FROM employees INNER JOIN factories ON employees.factory_id = factories.factory_id WHERE factories.certified = TRUE;",
+      "status": "correct"
+    },
+    {
+      "id": 3494,
+      "context": "CREATE TABLE Shipment (id INT, source_country VARCHAR(255), destination_continent VARCHAR(255), quantity INT); INSERT INTO Shipment (id, source_country, destination_continent, quantity) VALUES (1, 'China', 'Asia', 500), (2, 'United States', 'North America', 300), (3, 'Germany', 'Europe', 200), (4, 'Brazil', 'South America', 100);",
+      "question": "What are the total quantities of items shipped to each continent?",
+      "sql": "SELECT destination_continent, SUM(quantity) FROM Shipment GROUP BY destination_continent",
+      "complexity": "aggregation",
+      "predicted": "SELECT destination_continent, SUM(quantity) FROM Shipment GROUP BY destination_continent;",
+      "status": "correct"
+    },
+    {
+      "id": 1006,
+      "context": "CREATE TABLE reporters (id INT, name VARCHAR(50), gender VARCHAR(10), age INT, position VARCHAR(20), country VARCHAR(50)); INSERT INTO reporters (id, name, gender, age, position, country) VALUES (1, 'Anna Smith', 'Female', 35, 'News Reporter', 'USA'); INSERT INTO reporters (id, name, gender, age, position, country) VALUES (2, 'Mike Johnson', 'Male', 40, 'Investigative Journalist', 'Canada'); INSERT INTO reporters (id, name, gender, age, position, country) VALUES (3, 'Sofia Rodriguez', 'Female', 32, 'Investigative Journalist', 'Mexico'); CREATE TABLE news_articles (id INT, title VARCHAR(100), content TEXT, publication_date DATE, reporter_id INT); INSERT INTO news_articles (id, title, content, publication_date, reporter_id) VALUES (1, 'News Article 1', 'Content of News Article 1', '2021-01-01', 2); INSERT INTO news_articles (id, title, content, publication_date, reporter_id) VALUES (2, 'News Article 2', 'Content of News Article 2', '2021-02-01', 3);",
+      "question": "What is the average word count of news articles written by investigative journalists?",
+      "sql": "SELECT AVG(LENGTH(content) - LENGTH(REPLACE(content, ' ', '')) + 1) AS avg_word_count FROM news_articles WHERE reporter_id IN (SELECT id FROM reporters WHERE position = 'Investigative Journalist');",
+      "complexity": "subqueries",
+      "predicted": "SELECT AVG(content) FROM news_articles WHERE position = 'Investigative Journalist';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 234,
+      "context": "CREATE TABLE Players (PlayerID INT, Age INT, Gender VARCHAR(10), Country VARCHAR(20)); INSERT INTO Players (PlayerID, Age, Gender, Country) VALUES (1, 25, 'Male', 'USA'), (2, 30, 'Female', 'Canada');",
+      "question": "How many players are there in each gender?",
+      "sql": "SELECT Gender, COUNT(*) as NumPlayers FROM Players GROUP BY Gender;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Gender, COUNT(*) FROM Players GROUP BY Gender;",
+      "status": "correct"
+    },
+    {
+      "id": 3757,
+      "context": "CREATE TABLE Routes (id INT, region VARCHAR(10), wheelchair_accessible BOOLEAN, fare DECIMAL(5,2)); INSERT INTO Routes (id, region, wheelchair_accessible, fare) VALUES (1, 'north', true, 10.00), (2, 'north', true, 15.00), (3, 'south', true, 7.00);",
+      "question": "What is the minimum fare for a route in the 'north' region with wheelchair accessibility?",
+      "sql": "SELECT MIN(Routes.fare) FROM Routes WHERE Routes.region = 'north' AND Routes.wheelchair_accessible = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(fare) FROM Routes WHERE region = 'north' AND wheelchair_accessible = true;",
+      "status": "correct"
+    },
+    {
+      "id": 2342,
+      "context": "CREATE TABLE FuelConsumption (Id INT, VesselName VARCHAR(50), Area VARCHAR(50), Consumption DATE, FuelConsumption DECIMAL(5,2));",
+      "question": "What is the maximum fuel consumption by vessels in the Caribbean in January 2022?",
+      "sql": "SELECT MAX(FuelConsumption) FROM FuelConsumption WHERE Area = 'Caribbean' AND Consumption = '2022-01-01';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(FuelConsumption) FROM FuelConsumption WHERE VesselName IN ('Vessel Name', 'Vessel Name', 'Vessel Name') AND Consumption BETWEEN '2022-01-01' AND '2022-01-31';",
+      "status": "correct"
+    },
+    {
+      "id": 5592,
+      "context": "CREATE TABLE SpeciesBiomass (species VARCHAR(255), biomass FLOAT); INSERT INTO SpeciesBiomass (species, biomass) VALUES ('Coral', 250.0), ('Starfish', 150.0), ('Jellyfish', 300.0); CREATE TABLE OceanMappingProjects (species VARCHAR(255), project VARCHAR(255)); INSERT INTO OceanMappingProjects (species, project) VALUES ('Coral', 'OceanMappingProjectA'), ('Starfish', 'OceanMappingProjectA'), ('Jellyfish', 'OceanMappingProjectB');",
+      "question": "Calculate the total biomass of marine species in 'OceanMappingProjectA' and 'OceanMappingProjectB'",
+      "sql": "SELECT SUM(biomass) FROM SpeciesBiomass INNER JOIN OceanMappingProjects ON SpeciesBiomass.species = OceanMappingProjects.species WHERE OceanMappingProjects.project IN ('OceanMappingProjectA', 'OceanMappingProjectB');",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(biomass) FROM SpeciesBiomass WHERE species IN ('Coral', 'Starfish') AND project IN ('OceanMappingProjectA', 'OceanMappingProjectB');",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 987,
+      "context": "CREATE TABLE departments (id INT, department_name VARCHAR(255)); CREATE TABLE research_grants (id INT, grant_name VARCHAR(255), grant_amount INT, department_id INT, grant_year INT, PRIMARY KEY (id), FOREIGN KEY (department_id) REFERENCES departments(id)); INSERT INTO departments (id, department_name) VALUES (1, 'Physics'), (2, 'Mathematics'), (3, 'Computer Science'); INSERT INTO research_grants (id, grant_name, grant_amount, department_id, grant_year) VALUES (1, 'Grant1', 50000, 1, 2021), (2, 'Grant2', 75000, 2, 2022), (3, 'Grant3', 100000, 3, 2021), (4, 'Grant4', 125000, 1, 2022);",
+      "question": "What is the total amount of research grants awarded to the Physics department in 2021 and 2022?",
+      "sql": "SELECT SUM(grant_amount) as total_grant_amount FROM research_grants WHERE department_id = (SELECT id FROM departments WHERE department_name = 'Physics') AND grant_year IN (2021, 2022);",
+      "complexity": "subqueries",
+      "predicted": "SELECT SUM(grant_amount) FROM research_grants WHERE department_id = 1 AND grant_year IN (2021, 2022);",
+      "status": "correct"
+    },
+    {
+      "id": 2035,
+      "context": "CREATE TABLE Routes (id INT, origin_city VARCHAR(255), destination_city VARCHAR(255), distance INT, eta INT); INSERT INTO Routes (id, origin_city, destination_city, distance, eta) VALUES (1, 'City A', 'City X', 200, 2); INSERT INTO Routes (id, origin_city, destination_city, distance, eta) VALUES (2, 'City B', 'City Y', 250, 3); INSERT INTO Routes (id, origin_city, destination_city, distance, eta) VALUES (3, 'City C', 'City X', 300, 4);",
+      "question": "What is the maximum distance for routes to 'City X'?",
+      "sql": "SELECT destination_city, MAX(distance) FROM Routes WHERE destination_city = 'City X' GROUP BY destination_city;",
+      "complexity": "aggregation",
+      "predicted": "SELECT MAX(distance) FROM Routes WHERE origin_city = 'City X';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 3197,
+      "context": "CREATE TABLE animals (id INT, name VARCHAR(50), status VARCHAR(20), age INT); INSERT INTO animals (id, name, status, age) VALUES (1, 'Tiger', 'Endangered', 10); INSERT INTO animals (id, name, status, age) VALUES (2, 'Elephant', 'Vulnerable', 30); INSERT INTO animals (id, name, status, age) VALUES (3, 'Rhino', 'Critically Endangered', 5);",
+      "question": "Identify the average age of all animals in the 'critically endangered' status",
+      "sql": "SELECT AVG(age) FROM animals WHERE status = 'Critically Endangered';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(age) FROM animals WHERE status = 'critically endangered';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2048,
+      "context": "CREATE TABLE psychologists (id INT, name TEXT, age INT, country TEXT, patients INT); INSERT INTO psychologists (id, name, age, country, patients) VALUES (1, 'John Lee', 45, 'China', 75), (2, 'Mei Chen', 50, 'Japan', 60), (3, 'Kim Park', 40, 'South Korea', 80), (4, 'Anand Patel', 55, 'India', 90);",
+      "question": "What is the average age of clinical psychologists who have treated mental health patients in Asia, ordered by the number of patients treated?",
+      "sql": "SELECT AVG(age) as avg_age FROM (SELECT age, ROW_NUMBER() OVER (PARTITION BY country ORDER BY patients DESC) as rn FROM psychologists WHERE country IN ('China', 'Japan', 'South Korea', 'India')) t WHERE rn = 1;",
+      "complexity": "window functions",
+      "predicted": "SELECT age, COUNT(*) AS patients FROM psychologists WHERE country IN ('China', 'Japan', 'South Korea', 'India') GROUP BY age ORDER BY patients DESC;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5273,
+      "context": "CREATE TABLE agricultural_projects (id INT, name VARCHAR(50), cost DECIMAL(10,2), type VARCHAR(20), implementing_organization VARCHAR(50)); INSERT INTO agricultural_projects (id, name, cost, type, implementing_organization) VALUES (1, 'Precision Farming', 15000.00, 'Innovation', 'Agritech Inc.'); INSERT INTO agricultural_projects (id, name, cost, type, implementing_organization) VALUES (2, 'Vertical Farming', 22000.00, 'Innovation', 'Farming Future'); INSERT INTO agricultural_projects (id, name, cost, type, implementing_organization) VALUES (3, 'Organic Farming', 18000.00, 'Traditional', 'Cooperative Farm');",
+      "question": "Show the total cost of agricultural innovation projects by implementing organization from the 'rural_development' database",
+      "sql": "SELECT implementing_organization, SUM(cost) FROM agricultural_projects GROUP BY implementing_organization;",
+      "complexity": "aggregation",
+      "predicted": "SELECT SUM(cost) FROM agricultural_projects WHERE type = 'Innovation' AND implementing_organization = 'Rural Development';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2149,
+      "context": "CREATE TABLE Players (PlayerID INT, Country VARCHAR(20), GameGenre VARCHAR(20));INSERT INTO Players (PlayerID, Country, GameGenre) VALUES (1, 'USA', 'RPG'), (2, 'Canada', 'FPS'), (3, 'Mexico', 'RPG');",
+      "question": "How many unique game genres were played by players from each country?",
+      "sql": "SELECT Country, COUNT(DISTINCT GameGenre) FROM Players GROUP BY Country;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Country, COUNT(DISTINCT GameGenre) FROM Players GROUP BY Country;",
+      "status": "correct"
+    },
+    {
+      "id": 4881,
+      "context": "CREATE TABLE donors (id INT, name TEXT, age INT, gender TEXT, contribution FLOAT, location TEXT); INSERT INTO donors (id, name, age, gender, contribution, location) VALUES (1, 'Alice Johnson', 45, 'Female', 500.00, 'San Francisco'); INSERT INTO donors (id, name, age, gender, contribution, location) VALUES (2, 'Bob Brown', 50, 'Male', 1000.00, 'Chicago');",
+      "question": "What is the name and age of the oldest donor by gender?",
+      "sql": "SELECT gender, MAX(age) as max_age, MIN(name) as oldest_donor FROM donors GROUP BY gender;",
+      "complexity": "aggregation",
+      "predicted": "SELECT name, age FROM donors WHERE gender = 'Female' ORDER BY age DESC LIMIT 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2960,
+      "context": "CREATE TABLE factory_circle (factory VARCHAR(255), country VARCHAR(255), practice VARCHAR(255)); INSERT INTO factory_circle (factory, country, practice) VALUES ('Factory1', 'Bangladesh', 'yes'), ('Factory2', 'Bangladesh', 'no'), ('Factory3', 'Bangladesh', 'yes'), ('Factory4', 'China', 'yes'), ('Factory5', 'China', 'no'), ('Factory6', 'India', 'no'), ('Factory7', 'India', 'yes'), ('Factory8', 'India', 'yes');",
+      "question": "What is the percentage of factories in each country that have implemented circular economy practices?",
+      "sql": "SELECT country, 100.0 * COUNT(*) FILTER (WHERE practice = 'yes') / COUNT(*) AS percentage FROM factory_circle GROUP BY country;",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, COUNT(*) * 100.0 / COUNT(*) as percentage FROM factory_circle GROUP BY country;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1022,
+      "context": "CREATE TABLE autonomous_taxis( taxi_id INT, taxi_type VARCHAR(50), operation_start_date DATE, operation_end_date DATE, city VARCHAR(50));",
+      "question": "How many autonomous taxis were in operation in San Francisco as of January 1, 2022?",
+      "sql": "SELECT COUNT(*) FROM autonomous_taxis WHERE taxi_type = 'autonomous' AND operation_end_date >= '2022-01-01' AND operation_start_date <= '2022-01-01' AND city = 'San Francisco';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM autonomous_taxis WHERE city = 'San Francisco' AND operation_start_date >= '2022-01-01' AND operation_end_date <= '2022-01-01';",
+      "status": "correct"
+    },
+    {
+      "id": 4197,
+      "context": "CREATE TABLE drought_impact (customer_id INT, year INT, impact_level TEXT); INSERT INTO drought_impact (customer_id, year, impact_level) VALUES (1, 2019, 'severe'), (1, 2020, 'moderate'), (2, 2019, 'none'), (3, 2020, 'severe'), (3, 2019, 'moderate');",
+      "question": "How many customers were impacted by droughts in 2019 and 2020?",
+      "sql": "SELECT COUNT(DISTINCT customer_id) as num_impacted_customers FROM drought_impact WHERE year IN (2019, 2020) AND impact_level <> 'none';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(DISTINCT customer_id) FROM drought_impact WHERE year IN (2019, 2020);",
+      "status": "wrong_result"
+    },
+    {
+      "id": 3259,
+      "context": "CREATE TABLE IncidentResolution (id INT, region VARCHAR(255), resolution_days INT); INSERT INTO IncidentResolution (id, region, resolution_days) VALUES (1, 'Americas', 15), (2, 'Europe', 10), (3, 'Asia', 20);",
+      "question": "What is the maximum number of days to resolve a security incident in each region?",
+      "sql": "SELECT IncidentResolution.region AS Region, MAX(IncidentResolution.resolution_days) AS Max_Resolution_Days FROM IncidentResolution GROUP BY IncidentResolution.region;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, MAX(resolution_days) FROM IncidentResolution GROUP BY region;",
+      "status": "correct"
+    },
+    {
+      "id": 467,
+      "context": "CREATE TABLE TextileSources (SourceID INT, Country VARCHAR(255), Material VARCHAR(255), SustainabilityScore INT); INSERT INTO TextileSources (SourceID, Country, Material, SustainabilityScore) VALUES (1, 'India', 'Cotton', 85), (2, 'Brazil', 'Rayon', 70), (3, 'USA', 'Hemp', 90), (4, 'China', 'Polyester', 60);",
+      "question": "What is the minimum sustainability score for each textile material?",
+      "sql": "SELECT Material, MIN(SustainabilityScore) AS MinSustainabilityScore FROM TextileSources GROUP BY Material;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Material, MIN(SustainabilityScore) FROM TextileSources GROUP BY Material;",
+      "status": "correct"
+    },
+    {
+      "id": 2449,
+      "context": "CREATE TABLE sales_revenue_2019 (sales_revenue_id INT, drug_name VARCHAR(255), year INT, sales_revenue DECIMAL(10,2)); INSERT INTO sales_revenue_2019 (sales_revenue_id, drug_name, year, sales_revenue) VALUES (1, 'DrugG', 2019, 50000), (2, 'DrugH', 2019, 45000), (3, 'DrugI', 2019, 55000), (4, 'DrugG', 2019, 52000), (5, 'DrugH', 2019, 48000), (6, 'DrugI', 2019, 58000);",
+      "question": "What is the total sales revenue for each drug, ranked by the highest sales revenue first, for the year 2019?",
+      "sql": "SELECT drug_name, SUM(sales_revenue) as total_sales_revenue FROM sales_revenue_2019 WHERE year = 2019 GROUP BY drug_name ORDER BY total_sales_revenue DESC;",
+      "complexity": "aggregation",
+      "predicted": "SELECT drug_name, SUM(sales_revenue) FROM sales_revenue_2019 WHERE year = 2019 GROUP BY drug_name ORDER BY SUM(sales_revenue) DESC;",
+      "status": "correct"
+    },
+    {
+      "id": 5613,
+      "context": "CREATE TABLE unsuccessful_logins (id INT, login_country VARCHAR(20), system_target VARCHAR(5)); INSERT INTO unsuccessful_logins (id, login_country, system_target) VALUES (1, 'France', 'S009'), (2, 'Brazil', 'S009'), (3, 'India', 'S010'), (4, 'Australia', 'S009'), (5, 'USA', 'S009');",
+      "question": "Which countries are the source of unsuccessful login attempts on system S009, and what are their respective counts?",
+      "sql": "SELECT login_country, COUNT(*) as count FROM unsuccessful_logins WHERE system_target = 'S009' GROUP BY login_country;",
+      "complexity": "aggregation",
+      "predicted": "SELECT login_country, COUNT(*) as count FROM unsuccessful_logins WHERE system_target = 'S009' GROUP BY login_country;",
+      "status": "correct"
+    },
+    {
+      "id": 477,
+      "context": "CREATE TABLE meals (id INT, customer_id INT, calories INT, daily_recommended_intake INT); INSERT INTO meals (id, customer_id, calories, daily_recommended_intake) VALUES (1, 1, 1000, 2200), (2, 1, 700, 2200), (3, 2, 800, 2300); CREATE TABLE customers (id INT, name VARCHAR(50), country VARCHAR(50)); INSERT INTO customers (id, name, country) VALUES (1, 'Budi Santosa', 'Indonesia'), (2, 'Dewi Sartika', 'Indonesia');",
+      "question": "What is the percentage of meals that meet the daily recommended nutrient intake for customers in Indonesia?",
+      "sql": "SELECT (COUNT(*) FILTER (WHERE meals.calories >= (meals.daily_recommended_intake * 0.8))) * 100.0 / COUNT(*) AS percentage FROM meals JOIN customers ON meals.customer_id = customers.id WHERE customers.country = 'Indonesia';",
+      "complexity": "single join",
+      "predicted": "SELECT 100.0 * COUNT(DISTINCT meals.id) / COUNT(DISTINCT customers.id) as percentage FROM meals INNER JOIN customers ON meals.customer_id = customers.id WHERE customers.country = 'Indonesia';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2078,
+      "context": "CREATE TABLE Vessels (vessel_id VARCHAR(10), name VARCHAR(20), type VARCHAR(20), max_speed FLOAT, cargo_capacity INT); INSERT INTO Vessels (vessel_id, name, type, max_speed, cargo_capacity) VALUES ('1', 'Vessel A', 'Cargo', 20.5, 5000), ('2', 'Vessel B', 'Tanker', 15.2, 0), ('3', 'Vessel C', 'Tanker', 18.1, 0), ('4', 'Vessel D', 'Cargo', 12.6, 6000), ('5', 'Vessel E', 'Cargo', 16.2, 4500), ('6', 'Vessel F', 'Passenger', 30.5, 2500), ('7', 'Vessel G', 'Passenger', 27.5, 1000);",
+      "question": "What is the total cargo capacity of vessels that are not Tankers?",
+      "sql": "SELECT SUM(cargo_capacity) FROM Vessels WHERE type != 'Tanker';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(cargo_capacity) FROM Vessels WHERE type != 'Tanker';",
+      "status": "correct"
+    },
+    {
+      "id": 2567,
+      "context": "CREATE TABLE forests (id INT, region VARCHAR(50)); INSERT INTO forests (id, region) VALUES (1, 'African'); CREATE TABLE species (id INT, name VARCHAR(50)); CREATE TABLE carbon_sequestration (id INT, species_id INT, forest_id INT, year INT, sequestration FLOAT); INSERT INTO carbon_sequestration (id, species_id, forest_id, year, sequestration) VALUES (1, 1, 1, 2019, 2.8);",
+      "question": "What is the average carbon sequestration in '2019' for 'African' forests?",
+      "sql": "SELECT AVG(sequestration) FROM carbon_sequestration JOIN forests ON carbon_sequestration.forest_id = forests.id WHERE forests.region = 'African' AND carbon_sequestration.year = 2019;",
+      "complexity": "single join",
+      "predicted": "SELECT AVG(sequestration) FROM carbon_sequestration WHERE year = 2019 AND region = 'African';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 3040,
+      "context": "CREATE TABLE Expenses (ExpenseID int, ExpenseType varchar(50), Amount decimal(10,2), ExpenseDate date); INSERT INTO Expenses VALUES (1, 'Administrative', 25000, '2022-01-01');",
+      "question": "What percentage of the total budget in 2022 was spent on administrative expenses?",
+      "sql": "SELECT (SUM(CASE WHEN ExpenseType = 'Administrative' THEN Amount ELSE 0 END) / SUM(Amount)) * 100 FROM Expenses WHERE ExpenseDate BETWEEN '2022-01-01' AND '2022-12-31'",
+      "complexity": "basic SQL",
+      "predicted": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN ExpenseType = 'Administrative' THEN 1 ELSE 0 END) / COUNT(DISTINCT ExpenseType) as Percentage FROM Expenses WHERE ExpenseDate BETWEEN '2022-01-01' AND '2022-12-31';",
+      "status": "correct"
+    },
+    {
+      "id": 4339,
+      "context": "CREATE TABLE social_media_posts (post_id INT, comments_count INT); INSERT INTO social_media_posts (post_id, comments_count) VALUES (1, 50), (2, 75), (3, 30), (4, 60), (5, 45);",
+      "question": "What is the average number of comments for posts in the \"social_media_posts\" table?",
+      "sql": "SELECT AVG(comments_count) FROM social_media_posts;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(comments_count) FROM social_media_posts;",
+      "status": "correct"
+    },
+    {
+      "id": 3005,
+      "context": "CREATE TABLE fans (id INT, name VARCHAR(50)); CREATE TABLE events (id INT, event_type VARCHAR(20), tickets_bought INT); INSERT INTO fans (id, name) VALUES (1, 'John Doe'), (2, 'Jane Smith'), (3, 'Richard Roe'); INSERT INTO events (id, event_type, tickets_bought) VALUES (1, 'Football', 2), (1, 'Basketball', 1), (2, 'Football', 1), (2, 'Basketball', 3), (3, 'Football', 1), (3, 'Basketball', 2);",
+      "question": "Find the total number of fans who have attended football and basketball games separately.",
+      "sql": "SELECT SUM(CASE WHEN event_type = 'Basketball' THEN tickets_bought ELSE 0 END) + SUM(CASE WHEN event_type = 'Football' THEN tickets_bought ELSE 0 END) FROM events INNER JOIN fans ON events.id = fans.id;",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(tickets_bought) FROM events WHERE event_type = 'Football' UNION SELECT SUM(tickets_bought) FROM events WHERE event_type = 'Basketball';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5779,
+      "context": "CREATE TABLE incidents (incident_id INT, incident_type VARCHAR(255), sector VARCHAR(255), incident_date DATE); INSERT INTO incidents (incident_id, incident_type, sector, incident_date) VALUES (1, 'Phishing', 'Financial', '2021-06-01'), (2, 'Malware', 'Financial', '2021-06-05'), (3, 'Ransomware', 'Healthcare', '2021-06-10'), (4, 'DDoS', 'Financial', '2021-06-15'), (5, 'Insider Threat', 'Financial', '2021-06-20'), (6, 'Data Breach', 'Retail', '2021-06-25'), (7, 'Phishing', 'Financial', '2021-06-30');",
+      "question": "What are the top 5 most common security incidents in the financial sector in the last year?",
+      "sql": "SELECT incident_type, COUNT(*) as incident_count FROM incidents WHERE sector = 'Financial' GROUP BY incident_type ORDER BY incident_count DESC LIMIT 5;",
+      "complexity": "aggregation",
+      "predicted": "SELECT sector, COUNT(*) as incident_count FROM incidents WHERE sector = 'Financial' AND incident_date >= '2021-01-01' AND incident_date < '2021-12-31' GROUP BY sector ORDER BY incident_count DESC LIMIT 5;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5569,
+      "context": "CREATE TABLE tennis_tournaments (player VARCHAR(50), court VARCHAR(50), matches INT); INSERT INTO tennis_tournaments (player, court, matches) VALUES ('Novak Djokovic', 'Grass', 5), ('Roger Federer', 'Grass', 6), ('Rafael Nadal', 'Grass', 3);",
+      "question": "How many tennis matches were played on grass courts in the 'tennis_tournaments' table?",
+      "sql": "SELECT SUM(matches) FROM tennis_tournaments WHERE court = 'Grass';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM tennis_tournaments WHERE court = 'Grass';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1306,
+      "context": "CREATE TABLE Regions (RegionID INT, RegionName TEXT); INSERT INTO Regions (RegionID, RegionName) VALUES (1, 'Northeast'), (2, 'Southeast'); CREATE TABLE Transactions (TransactionID INT, SupplierID INT, RegionID INT, Volume REAL); INSERT INTO Transactions (TransactionID, SupplierID, RegionID, Volume) VALUES (1, 1, 1, 500.3), (2, 1, 2, 750.1);",
+      "question": "What is the total volume of timber sold in each region?",
+      "sql": "SELECT Regions.RegionName, SUM(Transactions.Volume) as TotalVolume FROM Regions INNER JOIN Transactions ON Regions.RegionID = Transactions.RegionID GROUP BY Regions.RegionName;",
+      "complexity": "single join",
+      "predicted": "SELECT RegionName, SUM(Volume) FROM Transactions JOIN Regions ON Transactions.RegionID = Regions.RegionID GROUP BY RegionName;",
+      "status": "correct"
+    },
+    {
+      "id": 1616,
+      "context": "CREATE TABLE oceanography (id INT, location VARCHAR(255), depth INT); INSERT INTO oceanography (id, location, depth) VALUES (1, 'Southern Ocean Trench', 8000);",
+      "question": "What is the average depth of all trenches in the Southern Ocean?",
+      "sql": "SELECT AVG(depth) FROM oceanography WHERE location = 'Southern Ocean Trench';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(depth) FROM oceanography WHERE location = 'Southern Ocean Trench';",
+      "status": "correct"
+    },
+    {
+      "id": 4543,
+      "context": "CREATE TABLE forests_data (id INT, timber_production FLOAT, biodiversity FLOAT);",
+      "question": "How many forests have high timber production and high biodiversity?",
+      "sql": "SELECT COUNT(*) FROM forests_data WHERE timber_production > 50 AND biodiversity > 50;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM forests_data WHERE timber_production > 0 AND biodiversity > 0;",
+      "status": "correct"
+    },
+    {
+      "id": 456,
+      "context": "CREATE TABLE intel_ops_threat (id INT, operation VARCHAR, threat VARCHAR, budget INT); INSERT INTO intel_ops_threat (id, operation, threat, budget) VALUES (1, 'Operation Red Folder', 'High', 5000000), (2, 'Operation Black Vault', 'Medium', 7000000), (3, 'Operation Blue Sail', 'Low', 6000000);",
+      "question": "List the intelligence operations and their corresponding threat levels, and rank them based on their threat level and budget.",
+      "sql": "SELECT operation, threat, budget, ROW_NUMBER() OVER (PARTITION BY threat ORDER BY budget DESC) as rank FROM intel_ops_threat;",
+      "complexity": "window functions",
+      "predicted": "SELECT operation, threat, budget, ROW_NUMBER() OVER (ORDER BY threat DESC, budget DESC) as rank FROM intel_ops_threat;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5711,
+      "context": "CREATE TABLE fisheries (fishery_name VARCHAR(50), fish_species VARCHAR(50), population INT); INSERT INTO fisheries (fishery_name, fish_species, population) VALUES ('Mediterranean Sea Sustainable 1', 'Sardine', 150000), ('Mediterranean Sea Sustainable 1', 'Anchovy', 200000), ('Mediterranean Sea Sustainable 2', 'Tuna', 50000), ('Mediterranean Sea Sustainable 2', 'Swordfish', 30000);",
+      "question": "List all fish species and their populations in sustainable fisheries in the Mediterranean Sea.",
+      "sql": "SELECT fish_species, population FROM fisheries WHERE fishery_name LIKE 'Mediterranean Sea Sustainable%';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT fish_species, population FROM fisheries WHERE fishery_name IN ('Mediterranean Sea Sustainable 1', 'Mediterranean Sea Sustainable 2');",
+      "status": "correct"
+    },
+    {
+      "id": 3141,
+      "context": "CREATE TABLE ai_tools (id INT, name TEXT, type TEXT, score FLOAT); INSERT INTO ai_tools (id, name, type, score) VALUES (1, 'ToolA', 'SocialGood', 4.2), (2, 'ToolB', 'SocialGood', 4.6), (3, 'ToolC', 'SocialGood', 4.9);",
+      "question": "What is the average score for AI tools designed for social good?",
+      "sql": "SELECT AVG(score) FROM ai_tools WHERE type = 'SocialGood';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(score) FROM ai_tools WHERE type = 'SocialGood';",
+      "status": "correct"
+    },
+    {
+      "id": 5598,
+      "context": "CREATE TABLE vessels (vessel_id INT, vessel_name VARCHAR(255), region VARCHAR(255)); CREATE TABLE safety_inspections (inspection_id INT, vessel_id INT, inspection_date DATE); INSERT INTO vessels (vessel_id, vessel_name, region) VALUES (1, 'Sea Tiger', 'Mediterranean'), (2, 'Ocean Wanderer', 'Atlantic'); INSERT INTO safety_inspections (inspection_id, vessel_id, inspection_date) VALUES (1, 1, '2022-01-01'), (2, 1, '2022-02-01'), (3, 2, '2022-03-01');",
+      "question": "Show the number of safety inspections per vessel in the Mediterranean sea.",
+      "sql": "SELECT vessels.vessel_name, COUNT(safety_inspections.inspection_id) FROM vessels INNER JOIN safety_inspections ON vessels.vessel_id = safety_inspections.vessel_id WHERE vessels.region = 'Mediterranean' GROUP BY vessels.vessel_name;",
+      "complexity": "single join",
+      "predicted": "SELECT v.vessel_name, COUNT(s.inspection_id) as num_inspections FROM vessels v JOIN safety_inspections s ON v.vessel_id = s.vessel_id WHERE v.region = 'Mediterranean' GROUP BY v.vessel_name;",
+      "status": "correct"
+    },
+    {
+      "id": 2144,
+      "context": "CREATE TABLE Concerts (ConcertID INT, VenueID INT, ArtistID INT, Revenue FLOAT); INSERT INTO Concerts (ConcertID, VenueID, ArtistID, Revenue) VALUES (1, 1003, 1, 5000), (2, 1004, 2, 7000), (3, 1005, 3, 6000), (4, 1003, 4, 8000), (5, 1004, 4, 9000), (6, 1003, 5, 10000), (7, 1004, 5, 11000); CREATE TABLE Venues (VenueID INT, VenueName VARCHAR(100), Location VARCHAR(50)); INSERT INTO Venues (VenueID, VenueName, Location) VALUES (1001, 'VenueA', 'New York'), (1002, 'VenueB', 'Los Angeles'), (1003, 'VenueC', 'Tokyo'), (1004, 'VenueD', 'Paris'), (1005, 'VenueE', 'Sydney');",
+      "question": "Identify the total revenue for all concerts in 'Tokyo' and 'Seoul'.",
+      "sql": "SELECT SUM(Revenue) AS TotalRevenue FROM Concerts C JOIN Venues V ON C.VenueID = V.VenueID WHERE Location IN ('Tokyo', 'Seoul');",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(Revenue) FROM Concerts WHERE VenueID IN (1003, 1005);",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1440,
+      "context": "CREATE TABLE trial_duration (drug_category VARCHAR(255), trial_duration INT);",
+      "question": "What is the average duration of clinical trials for a specific drug category?",
+      "sql": "SELECT AVG(trial_duration) FROM trial_duration WHERE drug_category = 'CategoryZ';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(trial_duration) FROM trial_duration WHERE drug_category = 'Drug Category';",
+      "status": "correct"
+    },
+    {
+      "id": 1654,
+      "context": "CREATE TABLE TundraBiologyStudy (id INT, year INT, month INT, species_observed INT); INSERT INTO TundraBiologyStudy (id, year, month, species_observed) VALUES (1, 2000, 1, 25), (2, 2000, 2, 28), (3, 2000, 3, 31);",
+      "question": "How many species were observed per month in the Tundra Biology Study?",
+      "sql": "SELECT month, AVG(species_observed) FROM TundraBiologyStudy GROUP BY year, month HAVING AVG(species_observed) > 25;",
+      "complexity": "aggregation",
+      "predicted": "SELECT species_observed, COUNT(*) as count FROM TundraBiologyStudy GROUP BY species_observed;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 81,
+      "context": "CREATE TABLE Vessels (id INT, name VARCHAR(50), type VARCHAR(50)); CREATE TABLE PortCalls (id INT, vessel_id INT, port VARCHAR(50), call_date DATE); INSERT INTO Vessels (id, name, type) VALUES (1, 'Vessel1', 'OilTanker'), (2, 'Vessel2', 'BulkCarrier'), (3, 'Vessel3', 'BulkCarrier'); INSERT INTO PortCalls (id, vessel_id, port, call_date) VALUES (1, 1, 'PortA', '2021-01-01'), (2, 1, 'PortB', '2021-02-01'), (3, 2, 'PortA', '2021-03-01'), (4, 3, 'PortA', '2021-03-15'), (5, 1, 'PortA', '2021-04-01');",
+      "question": "What is the count of vessels that have visited a specific port in a given month?",
+      "sql": "SELECT COUNT(PortCalls.id) FROM PortCalls WHERE PortCalls.port = 'PortA' AND PortCalls.call_date >= '2021-03-01' AND PortCalls.call_date <= '2021-03-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(DISTINCT v.id) FROM Vessels v JOIN PortCalls pc ON v.id = pc.vessel_id WHERE pc.port = 'PortB' AND pc.call_date BETWEEN '2021-02-01' AND '2021-02-30';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5395,
+      "context": "CREATE TABLE suppliers (id INT PRIMARY KEY, name VARCHAR(50), country VARCHAR(50), sustainable_materials BOOLEAN); CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(50), supplier_id INT, price DECIMAL(5,2)); INSERT INTO suppliers (id, name, country, sustainable_materials) VALUES (1, 'Green Textiles', 'India', true), (2, 'EcoWeave', 'Nepal', true), (3, 'Fair Fabrics', 'Bangladesh', false); INSERT INTO products (id, name, supplier_id, price) VALUES (1, 'Organic Cotton Shirt', 1, 29.99), (2, 'Hemp Pants', 1, 39.99), (3, 'Bamboo Tote Bag', 2, 14.99), (4, 'Polyester Scarf', 3, 9.99);",
+      "question": "How many sustainable material products are supplied by each supplier?",
+      "sql": "SELECT s.name AS supplier_name, COUNT(p.id) AS product_count FROM suppliers s LEFT JOIN products p ON s.id = p.supplier_id AND s.sustainable_materials = true GROUP BY s.name;",
+      "complexity": "single join",
+      "predicted": "SELECT supplier_id, COUNT(*) as count FROM products JOIN suppliers ON products.supplier_id = suppliers.id WHERE suppliers.sustainable_materials = true GROUP BY supplier_id;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 3724,
+      "context": "CREATE TABLE climate_finance (initiative_name TEXT, year INTEGER, amount FLOAT); INSERT INTO climate_finance (initiative_name, year, amount) VALUES ('Green Grants', 2019, 50000.0), ('Climate Innovation Fund', 2020, 100000.0), ('Renewable Energy Loans', 2018, 75000.0);",
+      "question": "Which climate finance initiatives were inserted into the 'climate_finance' table in 2019?",
+      "sql": "SELECT initiative_name FROM climate_finance WHERE year = 2019;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT initiative_name FROM climate_finance WHERE year = 2019;",
+      "status": "correct"
+    },
+    {
+      "id": 5101,
+      "context": "CREATE TABLE Workouts (WorkoutID INT, WorkoutType VARCHAR(20), MemberID INT); INSERT INTO Workouts (WorkoutID, WorkoutType, MemberID) VALUES (1, 'Strength Training', 1), (2, 'Yoga', 2), (3, 'Strength Training', 3);",
+      "question": "What is the total number of 'Strength Training' sessions?",
+      "sql": "SELECT COUNT(*) FROM Workouts WHERE WorkoutType = 'Strength Training';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM Workouts WHERE WorkoutType = 'Strength Training';",
+      "status": "correct"
+    },
+    {
+      "id": 5473,
+      "context": "CREATE TABLE shariah_compliant_finance (client_id INT, name TEXT, balance DECIMAL(10, 2)); INSERT INTO shariah_compliant_finance (client_id, name, balance) VALUES (3, 'Ali', 25000.50), (4, 'Fatima', 30000.75);",
+      "question": "Identify the client with the highest balance in the Shariah-compliant finance database, and show their balance and name.",
+      "sql": "SELECT client_id, name, balance FROM shariah_compliant_finance ORDER BY balance DESC LIMIT 1;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT name, balance FROM shariah_compliant_finance ORDER BY balance DESC LIMIT 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2723,
+      "context": "CREATE TABLE building_energy_zone1 (zone VARCHAR(255), efficiency FLOAT); INSERT INTO building_energy_zone1 (zone, efficiency) VALUES ('Zone 1 - Cold', 0.7), ('Zone 1 - Cold', 0.75), ('Zone 1 - Cold', 0.8); CREATE TABLE building_energy_zone2 (zone VARCHAR(255), efficiency FLOAT); INSERT INTO building_energy_zone2 (zone, efficiency) VALUES ('Zone 2 - Mixed', 0.65), ('Zone 2 - Mixed', 0.7), ('Zone 2 - Mixed', 0.75);",
+      "question": "What is the average energy efficiency rating for buildings in different climate zones?",
+      "sql": "SELECT zone, AVG(efficiency) AS avg_efficiency FROM building_energy_zone1 GROUP BY zone UNION ALL SELECT zone, AVG(efficiency) AS avg_efficiency FROM building_energy_zone2 GROUP BY zone;",
+      "complexity": "set operations",
+      "predicted": "SELECT zone, AVG(efficiency) FROM building_energy_zone1 UNION SELECT zone, AVG(efficiency) FROM building_energy_zone2 GROUP BY zone;",
+      "status": "correct"
+    },
+    {
+      "id": 3818,
+      "context": "CREATE TABLE chemical_plants (plant_id INT, plant_name VARCHAR(50), country VARCHAR(50), safety_violation_cost DECIMAL(10,2)); INSERT INTO chemical_plants (plant_id, plant_name, country, safety_violation_cost) VALUES (1, 'Plant A', 'Japan', 5000), (2, 'Plant B', 'Japan', 8000), (3, 'Plant C', 'USA', 3000);",
+      "question": "Find the top 2 chemical plants with the highest safety violation cost in Japan.",
+      "sql": "SELECT * FROM (SELECT plant_id, plant_name, safety_violation_cost, ROW_NUMBER() OVER (ORDER BY safety_violation_cost DESC) as rn FROM chemical_plants WHERE country = 'Japan') tmp WHERE rn <= 2;",
+      "complexity": "window functions",
+      "predicted": "SELECT plant_name, safety_violation_cost FROM chemical_plants WHERE country = 'Japan' ORDER BY safety_violation_cost DESC LIMIT 2;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1536,
+      "context": "CREATE TABLE student_open_pedagogy (student_id INT, grade_level INT, participation_score INT); INSERT INTO student_open_pedagogy (student_id, grade_level, participation_score) VALUES (1, 6, 85), (2, 6, 90), (3, 7, 75), (4, 7, 80), (5, 8, 95);",
+      "question": "What is the average open pedagogy participation score for students in each grade level?",
+      "sql": "SELECT grade_level, AVG(participation_score) as avg_participation_score FROM student_open_pedagogy GROUP BY grade_level;",
+      "complexity": "aggregation",
+      "predicted": "SELECT grade_level, AVG(participation_score) FROM student_open_pedagogy GROUP BY grade_level;",
+      "status": "correct"
+    },
+    {
+      "id": 3573,
+      "context": "CREATE TABLE biotech_funding (company_id INT, industry TEXT, amount INT); INSERT INTO biotech_funding (company_id, industry, amount) VALUES (1, 'Genetic Research', 5000000); INSERT INTO biotech_funding (company_id, industry, amount) VALUES (2, 'Bioprocess Engineering', 7000000); CREATE TABLE biotech_companies (company_id INT PRIMARY KEY, name TEXT, location TEXT, industry TEXT); INSERT INTO biotech_companies (company_id, name, location, industry) VALUES (1, 'Company C', 'Seattle', 'Bioprocess Engineering'); INSERT INTO biotech_companies (company_id, name, location, industry) VALUES (2, 'Company D', 'London', 'Genetic Research');",
+      "question": "What are the bioprocess engineering companies that received the most funding?",
+      "sql": "SELECT b.name, b.industry, f.amount FROM biotech_companies b INNER JOIN biotech_funding f ON b.company_id = f.company_id WHERE b.industry = 'Bioprocess Engineering' ORDER BY f.amount DESC;",
+      "complexity": "single join",
+      "predicted": "SELECT company_id, name FROM biotech_companies INNER JOIN biotech_funding ON biotech_companies.company_id = biotech_funding.company_id WHERE industry = 'Bioprocess Engineering' ORDER BY SUM(amount) DESC LIMIT 1;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 3275,
+      "context": "CREATE TABLE storage_facilities (id INT, name TEXT, state TEXT, temperature FLOAT); INSERT INTO storage_facilities (id, name, state, temperature) VALUES (1, 'Facility1', 'New York', 20.5), (2, 'Facility2', 'New York', 21.3), (3, 'Facility3', 'New Jersey', 18.8), (4, 'Facility4', 'New Jersey', 19.9);",
+      "question": "What is the average temperature in the chemical storage facilities in New York and New Jersey combined?",
+      "sql": "SELECT AVG(temperature) FROM storage_facilities WHERE state IN ('New York', 'New Jersey');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(temperature) FROM storage_facilities WHERE state IN ('New York', 'New Jersey');",
+      "status": "correct"
+    },
+    {
+      "id": 2899,
+      "context": "CREATE TABLE mobile_usage (customer_id INT, last_week_data_usage INT, international_call BOOLEAN); INSERT INTO mobile_usage (customer_id, last_week_data_usage, international_call) VALUES (6, 25, FALSE), (7, 18, FALSE), (8, 22, FALSE), (9, 15, FALSE), (10, 28, FALSE);",
+      "question": "How many mobile customers have used more than 20 GB of data in the past week?",
+      "sql": "SELECT COUNT(*) FROM mobile_usage WHERE last_week_data_usage > 20;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(DISTINCT customer_id) FROM mobile_usage WHERE last_week_data_usage > 20;",
+      "status": "correct"
+    },
+    {
+      "id": 4926,
+      "context": "CREATE TABLE workplaces (id INT, country VARCHAR(50), num_employees INT, is_unionized BOOLEAN); INSERT INTO workplaces (id, country, num_employees, is_unionized) VALUES (1, 'Canada', 200, true), (2, 'USA', 300, true), (3, 'Mexico', 150, false);",
+      "question": "What is the average number of employees in unionized workplaces in the USA?",
+      "sql": "SELECT AVG(num_employees) FROM workplaces WHERE country = 'USA' AND is_unionized = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(num_employees) FROM workplaces WHERE country = 'USA' AND is_unionized = true;",
+      "status": "correct"
+    },
+    {
+      "id": 5590,
+      "context": "CREATE TABLE patients (id INT, name TEXT, age INT, state TEXT);CREATE TABLE treatments (id INT, patient_id INT, therapy TEXT);INSERT INTO patients (id, name, age, state) VALUES (1, 'John Doe', 35, 'California');INSERT INTO treatments (id, patient_id, therapy) VALUES (1, 1, 'CBT');",
+      "question": "What is the average age of patients who received CBT treatment in California?",
+      "sql": "SELECT AVG(patients.age) FROM patients INNER JOIN treatments ON patients.id = treatments.patient_id WHERE patients.state = 'California' AND treatments.therapy = 'CBT';",
+      "complexity": "single join",
+      "predicted": "SELECT AVG(patients.age) FROM patients INNER JOIN treatments ON patients.id = treatments.patient_id WHERE patients.state = 'California' AND treatments.therapy = 'CBT';",
+      "status": "correct"
+    },
+    {
+      "id": 3791,
+      "context": "CREATE TABLE space_missions (mission_id INT, mission_name VARCHAR(50), launch_date DATE, return_date DATE, mission_company VARCHAR(50));",
+      "question": "What is the success rate of missions launched by SpaceCorp?",
+      "sql": "SELECT 100.0 * SUM(CASE WHEN return_date IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*) AS success_rate FROM space_missions WHERE mission_company = 'SpaceCorp';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT mission_name, COUNT(*) * 100.0 / COUNT(DISTINCT mission_id) as success_rate FROM space_missions WHERE mission_company = 'SpaceCorp' GROUP BY mission_name;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5660,
+      "context": "CREATE TABLE disasters (disaster_id INT, country VARCHAR(50), refugees_helped INT); INSERT INTO disasters (disaster_id, country, refugees_helped) VALUES (1, 'Country A', 300), (2, 'Country B', 500), (3, 'Country C', 250), (4, 'Country A', 400), (5, 'Country C', 350), (6, 'Country B', 600);",
+      "question": "What is the average number of refugees helped per disaster in each country?",
+      "sql": "SELECT country, AVG(refugees_helped) AS avg_refugees_per_disaster FROM disasters GROUP BY country",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, AVG(refugees_helped) FROM disasters GROUP BY country;",
+      "status": "correct"
+    },
+    {
+      "id": 1392,
+      "context": "CREATE TABLE deep_sea_exploration (vessel TEXT, year INT); INSERT INTO deep_sea_exploration (vessel, year) VALUES ('Titanic', 1912), ('Trieste', 1960), ('Titanic', 1985);",
+      "question": "What is the maximum year a deep-sea exploration was conducted?",
+      "sql": "SELECT MAX(year) FROM deep_sea_exploration;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(year) FROM deep_sea_exploration;",
+      "status": "correct"
+    },
+    {
+      "id": 2645,
+      "context": "CREATE TABLE CommunityEducation(Community VARCHAR(20), AnimalsAdopted INT); INSERT INTO CommunityEducation VALUES ('CommunityA', 35), ('CommunityB', 28), ('CommunityC', 42);",
+      "question": "What is the total number of animals adopted by each community?",
+      "sql": "SELECT Community, SUM(AnimalsAdopted) FROM CommunityEducation GROUP BY Community;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Community, SUM(AnimalsAdopted) FROM CommunityEducation GROUP BY Community;",
+      "status": "correct"
+    },
+    {
+      "id": 2931,
+      "context": "CREATE TABLE startups (id INT, name TEXT, founded_year INT, industry TEXT, country TEXT, funding FLOAT);",
+      "question": "What is the total funding raised by startups from the US?",
+      "sql": "SELECT SUM(funding) FROM startups WHERE country = 'United States';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(funding) FROM startups WHERE country = 'US';",
+      "status": "correct"
+    },
+    {
+      "id": 3772,
+      "context": "CREATE TABLE bridges (id INT, name TEXT, region TEXT, resilience_score FLOAT, year_built INT); INSERT INTO bridges (id, name, region, resilience_score, year_built) VALUES (1, 'Golden Gate Bridge', 'West Coast', 85.2, 1937), (2, 'Brooklyn Bridge', 'East Coast', 76.3, 1883), (3, 'Bay Bridge', 'West Coast', 90.1, 1936), (4, 'Chenab Bridge', 'South Asia', 89.6, 2010), (5, 'Maputo Bay Bridge', 'Africa', 72.8, 1982), (6, 'Sydney Harbour Bridge', 'Oceania', 87.3, 1932), (7, 'Millau Viaduct', 'Europe', 95.1, 2004), (8, 'Gran Puente Centenario', 'South America', 83.5, 1976);",
+      "question": "What is the minimum 'resilience_score' of bridges in the 'South America' region that were built before 1990?",
+      "sql": "SELECT MIN(resilience_score) FROM bridges WHERE region = 'South America' AND year_built < 1990;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(b.resilience_score) FROM bridges b WHERE b.region = 'South America' AND b.year_built < 1990;",
+      "status": "correct"
+    },
+    {
+      "id": 2787,
+      "context": "CREATE TABLE SustainableRawMaterials (id INT, material VARCHAR(50), quantity INT); INSERT INTO SustainableRawMaterials (id, material, quantity) VALUES (1, 'Organic Cotton', 5000), (2, 'Reclaimed Wood', 2000), (3, 'Regenerated Leather', 3000); CREATE TABLE AfricanFactories (id INT, factory_name VARCHAR(50), material VARCHAR(50), quantity INT); INSERT INTO AfricanFactories (id, factory_name, material, quantity) VALUES (1, 'GreenFactory', 'Organic Cotton', 2000), (2, 'EcoTextiles', 'Reclaimed Wood', 1000), (3, 'SustainableWeaves', 'Regenerated Leather', 1500);",
+      "question": "What is the total quantity of sustainable raw materials consumed by factories in Africa?",
+      "sql": "SELECT SUM(AfricanFactories.quantity) FROM SustainableRawMaterials INNER JOIN AfricanFactories ON SustainableRawMaterials.material = AfricanFactories.material;",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(quantity) FROM AfricanFactories;",
+      "status": "correct"
+    },
+    {
+      "id": 2084,
+      "context": "CREATE TABLE flight_hours (id INT PRIMARY KEY, aircraft_model VARCHAR(50), flight_hours INT); INSERT INTO flight_hours (id, aircraft_model, flight_hours) VALUES (1, 'Boeing 747', 100000), (2, 'Airbus A380', 150000), (3, 'Boeing 777', 200000), (4, 'Airbus A330', 250000);",
+      "question": "What is the average flight hours for each aircraft model?",
+      "sql": "SELECT aircraft_model, AVG(flight_hours) FROM flight_hours GROUP BY aircraft_model;",
+      "complexity": "aggregation",
+      "predicted": "SELECT aircraft_model, AVG(flight_hours) FROM flight_hours GROUP BY aircraft_model;",
+      "status": "correct"
+    },
+    {
+      "id": 4190,
+      "context": "CREATE TABLE public_transportation_occupancy (vehicle_id INT, occupancy_rate FLOAT, city VARCHAR(50));",
+      "question": "What is the average occupancy rate of public transportation vehicles in Seoul?",
+      "sql": "SELECT AVG(occupancy_rate) FROM public_transportation_occupancy WHERE city = 'Seoul';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(occupancy_rate) FROM public_transportation_occupancy WHERE city = 'Seoul';",
+      "status": "correct"
+    },
+    {
+      "id": 796,
+      "context": "CREATE TABLE rd_expenditures (country VARCHAR(50), year INT, amount FLOAT); INSERT INTO rd_expenditures (country, year, amount) VALUES ('USA', 2020, 70000000), ('China', 2020, 40000000), ('Germany', 2020, 30000000);",
+      "question": "What are the top 3 countries with the highest R&D expenditures in 2020?",
+      "sql": "SELECT country, SUM(amount) as total_expenditure FROM rd_expenditures WHERE year = 2020 GROUP BY country ORDER BY total_expenditure DESC LIMIT 3;",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, SUM(amount) as total_expenditure FROM rd_expenditures WHERE year = 2020 GROUP BY country ORDER BY total_expenditure DESC LIMIT 3;",
+      "status": "correct"
+    },
+    {
+      "id": 4519,
+      "context": "CREATE TABLE vendors (id INT, name VARCHAR(50), type VARCHAR(50)); CREATE TABLE menus (id INT, vendor_id INT, category VARCHAR(50)); CREATE TABLE menu_items (id INT, name VARCHAR(50), category VARCHAR(50), price DECIMAL(5,2)); INSERT INTO vendors (id, name, type) VALUES (1, 'Sushi Bar', 'Restaurant'), (2, 'Bakery', 'Restaurant'), (3, 'Grocery', 'Market'); INSERT INTO menus (id, vendor_id, category) VALUES (101, 1, 'Sushi'), (102, 1, 'Japanese'), (103, 2, 'Bread'), (104, 2, 'Pastries'), (105, 3, 'Organic'), (106, 3, 'Vegan'); INSERT INTO menu_items (id, name, category) VALUES (1001, 'California Roll', 'Sushi'), (1002, 'Tuna Roll', 'Sushi'), (1003, 'Tiramisu', 'Pastries'), (1004, 'Croissant', 'Bread'), (1005, 'Kale Salad', 'Organic'), (1006, 'Tofu Burger', 'Vegan');",
+      "question": "Show the number of menu items for each restaurant category",
+      "sql": "SELECT menus.category, COUNT(menu_items.id) AS menu_items_count FROM menus JOIN menu_items ON menus.category = menu_items.category GROUP BY menus.category;",
+      "complexity": "single join",
+      "predicted": "SELECT category, COUNT(*) AS num_items FROM menu_items GROUP BY category;",
+      "status": "correct"
+    },
+    {
+      "id": 4487,
+      "context": "CREATE TABLE LocationsRE (id INT, country VARCHAR(255), region VARCHAR(255), sector VARCHAR(255));",
+      "question": "How many unique 'regions' are represented in the 'Locations' table for 'RenewableEnergy'?",
+      "sql": "SELECT COUNT(DISTINCT region) FROM LocationsRE WHERE sector = 'RenewableEnergy';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(DISTINCT region) FROM LocationsRE WHERE country = 'RenewableEnergy';",
+      "status": "correct"
+    },
+    {
+      "id": 3066,
+      "context": "CREATE TABLE AtlanticSpecies (species_name TEXT, location TEXT, conservation_status TEXT); INSERT INTO AtlanticSpecies (species_name, location, conservation_status) VALUES ('North Atlantic Right Whale', 'Atlantic Ocean', 'Critically Endangered'), ('Staghorn Coral', 'Atlantic Ocean', 'Critically Endangered'), ('Black Abalone', 'Atlantic Ocean', 'Extinct');",
+      "question": "What is the total number of marine species in the Atlantic Ocean with a conservation status of 'Critically Endangered' or 'Extinct'?",
+      "sql": "SELECT COUNT(*) FROM AtlanticSpecies WHERE conservation_status IN ('Critically Endangered', 'Extinct');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM AtlanticSpecies WHERE conservation_status IN ('Critically Endangered', 'Extinct');",
+      "status": "correct"
+    },
+    {
+      "id": 1458,
+      "context": "CREATE TABLE disaster_response_teams (id INT, team_name VARCHAR(255), team_size INT); INSERT INTO disaster_response_teams (id, team_name, team_size) VALUES (1, 'Team A', 5), (2, 'Team B', 10), (3, 'Team C', 15);",
+      "question": "What is the minimum number of team members in 'disaster_response_teams' table?",
+      "sql": "SELECT MIN(team_size) as min_team_size FROM disaster_response_teams;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(team_size) FROM disaster_response_teams;",
+      "status": "correct"
+    },
+    {
+      "id": 5688,
+      "context": "CREATE TABLE causes (id INT, name TEXT); CREATE TABLE donations (id INT, donor_id INT, cause_id INT, donation_amount DECIMAL(10,2)); INSERT INTO causes (id, name) VALUES (1, 'Cause A'), (2, 'Cause B'); INSERT INTO donations (id, donor_id, cause_id, donation_amount) VALUES (1, 1, 1, 50.00), (2, 2, 1, 100.00);",
+      "question": "What is the total amount donated to a specific cause?",
+      "sql": "SELECT SUM(donation_amount) FROM donations JOIN causes ON donations.cause_id = causes.id WHERE causes.name = 'Cause A';",
+      "complexity": "single join",
+      "predicted": "SELECT SUM(donation_amount) FROM donations WHERE cause_id = (SELECT id FROM causes);",
+      "status": "correct"
+    },
+    {
+      "id": 2364,
+      "context": "CREATE TABLE cosmetics (product_name TEXT, cruelty_free BOOLEAN, consumer_preference_score INTEGER); INSERT INTO cosmetics (product_name, cruelty_free, consumer_preference_score) VALUES ('ProductA', true, 85), ('ProductB', false, 90), ('ProductC', true, 70), ('ProductD', true, 95), ('ProductE', false, 80), ('ProductF', true, 75);",
+      "question": "What are the top 5 cruelty-free certified cosmetic products by consumer preference score, ordered from highest to lowest?",
+      "sql": "SELECT product_name, consumer_preference_score FROM cosmetics WHERE cruelty_free = true ORDER BY consumer_preference_score DESC LIMIT 5;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT product_name, consumer_preference_score, COUNT(*) as count FROM cosmetics GROUP BY consumer_preference_score ORDER BY consumer_preference_score DESC LIMIT 5;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1474,
+      "context": "CREATE TABLE renewable_energy (id INT, project_name VARCHAR(50), location VARCHAR(50), cost FLOAT); INSERT INTO renewable_energy (id, project_name, location, cost) VALUES (1, 'Solar Farm', 'Miami', 10000000); INSERT INTO renewable_energy (id, project_name, location, cost) VALUES (2, 'Wind Farm', 'Seattle', 6000000);",
+      "question": "What is the total cost of projects with 'Solar' as project_name in the 'renewable_energy' table?",
+      "sql": "SELECT SUM(cost) FROM renewable_energy WHERE project_name LIKE '%Solar%';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(cost) FROM renewable_energy WHERE project_name = 'Solar';",
+      "status": "wrong_result"
+    },
+    {
+      "id": 151,
+      "context": "CREATE TABLE complaints (complaint_id INT, complaint_type VARCHAR(255), region VARCHAR(255)); INSERT INTO complaints (complaint_id, complaint_type, region) VALUES (1, 'Mobile', 'North'), (2, 'Broadband', 'South'), (3, 'Mobile', 'East'), (4, 'Broadband', 'West'), (5, 'Mobile', 'North'), (6, 'Broadband', 'South'), (7, 'Mobile', 'East'), (8, 'Broadband', 'West');",
+      "question": "What is the total number of customer complaints regarding mobile and broadband services by region?",
+      "sql": "SELECT region, COUNT(*) AS total_complaints FROM complaints WHERE complaint_type IN ('Mobile', 'Broadband') GROUP BY region;",
+      "complexity": "aggregation",
+      "predicted": "SELECT COUNT(*) FROM complaints WHERE complaint_type IN ('Mobile', 'Broadband') AND region IN ('North', 'South', 'East', 'West');",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4740,
+      "context": "CREATE TABLE mine (id INT, region VARCHAR(20), mineral VARCHAR(20), tons INT); INSERT INTO mine (id, region, mineral, tons) VALUES (1, 'Asia-Pacific', 'gold', 2000), (2, 'Asia-Pacific', 'silver', 3000), (3, 'Americas', 'gold', 5000), (4, 'Americas', 'copper', 8000), (5, 'Africa', 'gold', 1000), (6, 'Africa', 'copper', 6000);",
+      "question": "What is the total tonnage of copper mined in African mines?",
+      "sql": "SELECT SUM(tons) FROM mine WHERE mineral = 'copper' AND region = 'Africa';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(tons) FROM mine WHERE region = 'Africa' AND mineral = 'copper';",
+      "status": "correct"
+    },
+    {
+      "id": 3562,
+      "context": "CREATE TABLE support_provision (id INT, name VARCHAR(255), organization VARCHAR(255), country VARCHAR(255)); INSERT INTO support_provision (id, name, organization, country) VALUES ('1', 'Ahmad', 'Doctors Without Borders', 'Syria'), ('2', 'Bana', 'UNHCR', 'Yemen'), ('3', 'Cemal', 'World Food Programme', 'Syria'), ('4', 'Dalia', 'Red Cross', 'Yemen'), ('5', 'Elias', 'Doctors Without Borders', 'Yemen'), ('6', 'Farah', 'UNHCR', 'Syria');",
+      "question": "List the names and organizations of all volunteers who have provided support in Syria and Yemen, sorted by organization.",
+      "sql": "SELECT name, organization FROM support_provision WHERE country IN ('Syria', 'Yemen') ORDER BY organization ASC;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT name, organization FROM support_provision WHERE country IN ('Syria', 'Yemen') ORDER BY organization;",
+      "status": "correct"
+    },
+    {
+      "id": 1553,
+      "context": "CREATE TABLE employees (id INT, name VARCHAR(50), gender VARCHAR(10), salary FLOAT, job_title VARCHAR(50)); INSERT INTO employees (id, name, gender, salary, job_title) VALUES (1, 'John Doe', 'Male', 60000, 'Manager'), (2, 'Jane Smith', 'Female', 65000, 'Manager'), (3, 'Mike Johnson', 'Male', 50000, 'Developer'), (4, 'Emily Davis', 'Female', 52000, 'Developer');",
+      "question": "What is the average salary of male and female employees in the 'employees' table, grouped by job title?",
+      "sql": "SELECT job_title, AVG(salary) as avg_salary FROM employees GROUP BY job_title, gender;",
+      "complexity": "aggregation",
+      "predicted": "SELECT gender, job_title, AVG(salary) FROM employees WHERE gender IN ('Male', 'Female') GROUP BY gender, job_title;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 1780,
+      "context": "CREATE TABLE Libraries (Region TEXT, NumLibraries INTEGER); INSERT INTO Libraries (Region, NumLibraries) VALUES ('North', 5), ('South', 7), ('East', 6), ('West', 4);",
+      "question": "How many public libraries are there in each region?",
+      "sql": "SELECT Region, NumLibraries FROM Libraries;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT Region, NumLibraries FROM Libraries;",
+      "status": "correct"
+    },
+    {
+      "id": 5545,
+      "context": "CREATE TABLE founders (founder_id INT, company_id INT, immigrant BOOLEAN); CREATE TABLE companies (company_id INT, founding_year INT); INSERT INTO founders (founder_id, company_id, immigrant) VALUES (1, 1, true), (2, 2, false), (3, 3, true), (4, 4, false); INSERT INTO companies (company_id, founding_year) VALUES (1, 2018), (2, 2017), (3, 2019), (4, 2018);",
+      "question": "What is the number of companies founded by immigrants each year?",
+      "sql": "SELECT founding_year, COUNT(f.founder_id) as num_immigrant_founded_companies FROM founders f JOIN companies c ON f.company_id = c.company_id WHERE f.immigrant = true GROUP BY founding_year;",
+      "complexity": "single join",
+      "predicted": "SELECT company_id, founding_year, COUNT(*) FROM companies JOIN founders ON companies.company_id = founders.company_id WHERE founders.immigrant = true GROUP BY company_id, founding_year;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 1088,
+      "context": "CREATE TABLE mobile_subscribers (subscriber_id INT, subscriber_type VARCHAR(10), region VARCHAR(20)); INSERT INTO mobile_subscribers (subscriber_id, subscriber_type, region) VALUES (1, 'postpaid', 'West'), (2, 'prepaid', 'East'), (3, 'postpaid', 'North'), (4, 'prepaid', 'South'), (5, 'postpaid', 'East');",
+      "question": "What is the total number of postpaid and prepaid mobile subscribers in each region?",
+      "sql": "SELECT region, COUNT(*) as total_subscribers FROM mobile_subscribers GROUP BY region;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, COUNT(*) as total FROM mobile_subscribers WHERE subscriber_type IN ('postpaid', 'prepaid') GROUP BY region;",
+      "status": "correct"
+    },
+    {
+      "id": 3834,
+      "context": "CREATE TABLE companies (id INT, name VARCHAR(255), sector VARCHAR(255), ESG_rating FLOAT); INSERT INTO companies (id, name, sector, ESG_rating) VALUES (1, 'JPMorgan Chase', 'Financial', 7.2), (2, 'Visa', 'Financial', 7.8), (3, 'Starbucks', 'Consumer Discretionary', 6.9);",
+      "question": "What is the average ESG rating for companies in the financial sector?",
+      "sql": "SELECT AVG(ESG_rating) FROM companies WHERE sector = 'Financial';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(ESG_rating) FROM companies WHERE sector = 'Financial';",
+      "status": "correct"
+    },
+    {
+      "id": 3968,
+      "context": "CREATE TABLE Players (PlayerID int, PlayerName varchar(50), Score int, Country varchar(50)); INSERT INTO Players (PlayerID, PlayerName, Score, Country) VALUES (1, 'John Doe', 90, 'USA'), (2, 'Jane Smith', 80, 'Canada');",
+      "question": "What is the average score of players from the USA?",
+      "sql": "SELECT AVG(Score) FROM Players WHERE Country = 'USA';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(Score) FROM Players WHERE Country = 'USA';",
+      "status": "correct"
+    },
+    {
+      "id": 5618,
+      "context": "CREATE TABLE vessels (id INT, name TEXT, type TEXT); INSERT INTO vessels (id, name, type) VALUES (1, 'Cargo Ship 1', 'Cargo'), (2, 'Tanker 1', 'Tanker');",
+      "question": "How many vessels are in the 'vessels' table?",
+      "sql": "SELECT COUNT(*) FROM vessels;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM vessels;",
+      "status": "correct"
+    },
+    {
+      "id": 3178,
+      "context": "CREATE TABLE Feedback (CityName VARCHAR(50), FeedbackID INT, Date DATE); INSERT INTO Feedback (CityName, FeedbackID, Date) VALUES ('CityA', 1, '2020-01-01'), ('CityA', 2, '2020-02-01'), ('CityB', 3, '2020-01-01'), ('CityB', 4, '2020-03-01'), ('CityC', 5, '2020-01-01');",
+      "question": "How many citizen feedback records were recorded for each city in 2020?",
+      "sql": "SELECT CityName, COUNT(*) FROM Feedback WHERE Date BETWEEN '2020-01-01' AND '2020-12-31' GROUP BY CityName;",
+      "complexity": "aggregation",
+      "predicted": "SELECT CityName, COUNT(*) as Count FROM Feedback WHERE Date BETWEEN '2020-01-01' AND '2020-03-01' GROUP BY CityName;",
+      "status": "correct"
+    },
+    {
+      "id": 783,
+      "context": "CREATE TABLE policies (id INT, policy_number TEXT, department TEXT); INSERT INTO policies (id, policy_number, department) VALUES (1, 'P1234', 'Department A'); INSERT INTO policies (id, policy_number, department) VALUES (2, 'P5678', 'Department B'); INSERT INTO policies (id, policy_number, department) VALUES (3, 'P9012', 'Department C');",
+      "question": "Find the total number of policies issued by 'Department A' and 'Department B'?",
+      "sql": "SELECT COUNT(*) FROM policies WHERE department IN ('Department A', 'Department B');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM policies WHERE department = 'Department A' OR department = 'Department B';",
+      "status": "correct"
+    },
+    {
+      "id": 4691,
+      "context": "CREATE TABLE rural_innovations (id INT, project_name VARCHAR(50), initiation_year INT); INSERT INTO rural_innovations (id, project_name, initiation_year) VALUES (1, 'Precision Agriculture', 2010), (2, 'Smart Greenhouses', 2012); CREATE TABLE community_development (id INT, initiative_name VARCHAR(50), initiation_year INT); INSERT INTO community_development (id, initiative_name, initiation_year) VALUES (1, 'Youth Empowerment Program', 2008), (2, 'Renewable Energy Workshops', 2022);",
+      "question": "What are the names of the community development initiatives in the 'community_development' table that have different initiation years than any agricultural innovation projects in the 'rural_innovations' table?",
+      "sql": "SELECT initiative_name FROM community_development WHERE initiation_year NOT IN (SELECT initiation_year FROM rural_innovations);",
+      "complexity": "subqueries",
+      "predicted": "SELECT initiative_name FROM community_development WHERE initiative_name NOT IN (SELECT project_name FROM rural_innovations);",
+      "status": "correct"
+    },
+    {
+      "id": 5002,
+      "context": "CREATE TABLE SpacecraftManuf (company VARCHAR(20), year INT, cost INT); INSERT INTO SpacecraftManuf (company, year, cost) VALUES ('Cosmic Corp.', 2023, 40000000); INSERT INTO SpacecraftManuf (company, year, cost) VALUES ('Starlight Inc.', 2023, 50000000);",
+      "question": "What is the total cost of spacecraft manufactured by Cosmic Corp. and Starlight Inc. in 2023?",
+      "sql": "SELECT SUM(cost) FROM SpacecraftManuf WHERE company IN ('Cosmic Corp.', 'Starlight Inc.') AND year = 2023;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(cost) FROM SpacecraftManuf WHERE company IN ('Cosmic Corp.', 'Starlight Inc.') AND year = 2023;",
+      "status": "correct"
+    },
+    {
+      "id": 5378,
+      "context": "CREATE TABLE energy_efficiency (program VARCHAR(50), energy_savings FLOAT); INSERT INTO energy_efficiency (program, energy_savings) VALUES ('sustainable_manufacturing', 12.5), ('energy_audits', 7.8), ('smart_meters', 10.2), ('sustainable_manufacturing', 11.7), ('energy_audits', 8.1), ('smart_meters', 10.6);",
+      "question": "Calculate the moving average of energy savings for each program in the 'energy_efficiency' table over the last 3 records.",
+      "sql": "SELECT program, AVG(energy_savings) OVER (PARTITION BY program ORDER BY program ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM energy_efficiency;",
+      "complexity": "window functions",
+      "predicted": "SELECT program, AVG(energy_savings) FROM energy_efficiency GROUP BY program HAVING COUNT(*) > 3;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2774,
+      "context": "CREATE TABLE healthcare_expenditure (county TEXT, expenditure INTEGER); INSERT INTO healthcare_expenditure (county, expenditure) VALUES ('Adirondacks', 500000), ('Adirondacks', 600000), ('Adirondacks', 700000);",
+      "question": "What is the total healthcare expenditure for rural county 'Adirondacks'?",
+      "sql": "SELECT SUM(expenditure) FROM healthcare_expenditure WHERE county = 'Adirondacks';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(expenditure) FROM healthcare_expenditure WHERE county = 'Adirondacks';",
+      "status": "correct"
+    },
+    {
+      "id": 5365,
+      "context": "CREATE TABLE salinity_measurements (measurement_time TIMESTAMP, salinity FLOAT, location TEXT); INSERT INTO salinity_measurements (measurement_time, salinity, location) VALUES ('2022-01-01 12:00:00', 34.5, 'Atlantic Ocean'), ('2022-01-01 13:00:00', 35.1, 'Atlantic Ocean');",
+      "question": "Show the latest 3 records of ocean salinity measurements from the 'salinity_measurements' table.",
+      "sql": "SELECT * FROM (SELECT ROW_NUMBER() OVER (ORDER BY measurement_time DESC) as rn, * FROM salinity_measurements) tmp WHERE rn <= 3;",
+      "complexity": "window functions",
+      "predicted": "SELECT * FROM salinity_measurements WHERE location = 'Atlantic Ocean' ORDER BY measurement_time DESC LIMIT 3;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 2387,
+      "context": "CREATE TABLE sourcing (id INT, country TEXT, fabric TEXT, quantity INT); INSERT INTO sourcing (id, country, fabric, quantity) VALUES (1, 'Italy', 'Organic Cotton', 400), (2, 'France', 'Organic Cotton', 300), (3, 'Germany', 'Recycled Polyester', 500), (4, 'Spain', 'Recycled Polyester', 400), (5, 'Italy', 'Hemp', 600), (6, 'France', 'Hemp', 200);",
+      "question": "Which countries source the most of each sustainable fabric type?",
+      "sql": "SELECT country, fabric, SUM(quantity) as total_quantity FROM sourcing GROUP BY country, fabric ORDER BY total_quantity DESC;",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, COUNT(*) as total, RANK() OVER (ORDER BY COUNT(*) DESC) as rank FROM (SELECT country, COUNT(*) as total FROM sourcing GROUP BY country) AS subquery;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 622,
+      "context": "CREATE TABLE CommInvestment (Country TEXT, Investment_Amount NUMERIC); INSERT INTO CommInvestment (Country, Investment_Amount) VALUES ('China', 5000000), ('Japan', 4000000), ('India', 3000000);",
+      "question": "How much have countries invested in climate communication in Asia?",
+      "sql": "SELECT SUM(Investment_Amount) FROM CommInvestment WHERE Country IN ('China', 'Japan', 'India') AND Investment_Amount IS NOT NULL;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT Country, Investment_Amount FROM CommInvestment WHERE Country IN ('China', 'Japan', 'India') AND Country IN ('Asia');",
+      "status": "wrong_result"
+    },
+    {
+      "id": 193,
+      "context": "CREATE TABLE artists_oil (artist_id INT, name VARCHAR(50), medium VARCHAR(50), pieces INT);",
+      "question": "What is the maximum number of pieces created by an artist who has used oil as a medium?",
+      "sql": "SELECT MAX(pieces) FROM artists_oil WHERE medium = 'oil';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(a.pieces) FROM artists_oil a WHERE a.medium = 'oil';",
+      "status": "correct"
+    },
+    {
+      "id": 605,
+      "context": "CREATE TABLE sales (region VARCHAR(10), vehicle_count INT); INSERT INTO sales VALUES ('California', 5000), ('Texas', 6000), ('Florida', 4000), ('California', 5500), ('Texas', 6500);",
+      "question": "What is the total number of vehicles sold in 'California' and 'Texas' in the 'sales' table?",
+      "sql": "SELECT SUM(vehicle_count) FROM sales WHERE region IN ('California', 'Texas');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(vehicle_count) FROM sales WHERE region IN ('California', 'Texas');",
+      "status": "correct"
+    },
+    {
+      "id": 3183,
+      "context": "CREATE TABLE Carbon_Offset_Programs (id INT, sector VARCHAR(20), year INT, carbon_offset_amount INT); INSERT INTO Carbon_Offset_Programs (id, sector, year, carbon_offset_amount) VALUES (1, 'Transportation', 2018, 50000), (2, 'Energy Production', 2019, 75000), (3, 'Transportation', 2020, 65000), (4, 'Manufacturing', 2021, 80000), (5, 'Energy Production', 2020, 80000), (6, 'Energy Production', 2018, 60000);",
+      "question": "What is the average carbon offset amount for carbon offset programs in the 'Energy Production' sector?",
+      "sql": "SELECT AVG(carbon_offset_amount) FROM Carbon_Offset_Programs WHERE sector = 'Energy Production';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(carbon_offset_amount) FROM Carbon_Offset_Programs WHERE sector = 'Energy Production';",
+      "status": "correct"
+    },
+    {
+      "id": 4301,
+      "context": "CREATE TABLE wearables (id INT, user_id INT, device_brand VARCHAR(10), distance FLOAT); INSERT INTO wearables (id, user_id, device_brand, distance) VALUES (1, 5, 'XYZ', 5.6); INSERT INTO wearables (id, user_id, device_brand, distance) VALUES (2, 6, 'ABC', 3.2);",
+      "question": "What is the total distance covered by users who wore shoes of brand 'XYZ'?",
+      "sql": "SELECT SUM(distance) FROM wearables WHERE device_brand = 'XYZ';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(distance) FROM wearables WHERE device_brand = 'XYZ';",
+      "status": "correct"
+    },
+    {
+      "id": 1715,
+      "context": "CREATE TABLE Performances (id INT, name VARCHAR(50), date DATE, duration INT); INSERT INTO Performances (id, name, date, duration) VALUES (1, 'Play', '2020-01-01', 90);",
+      "question": "What is the number of performances in the 'Performances' table with a duration greater than 60 minutes?",
+      "sql": "SELECT COUNT(*) FROM Performances WHERE duration > 60;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM Performances WHERE duration > 60;",
+      "status": "correct"
+    },
+    {
+      "id": 2872,
+      "context": "CREATE TABLE geothermal_plants (name TEXT, location TEXT, capacity_MW INTEGER); INSERT INTO geothermal_plants (name, location, capacity_MW) VALUES ('Plant D', 'Country A', 60), ('Plant E', 'Country B', 80), ('Plant F', 'Country C', 70);",
+      "question": "What is the average capacity of geothermal plants?",
+      "sql": "SELECT AVG(capacity_MW) FROM geothermal_plants;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(capacity_MW) FROM geothermal_plants;",
+      "status": "correct"
+    },
+    {
+      "id": 4112,
+      "context": "CREATE TABLE factories (factory_id INT, name TEXT, location TEXT, emissions INT); INSERT INTO factories (factory_id, name, location, emissions) VALUES (1, 'Factory A', 'California', 100), (2, 'Factory B', 'Texas', 200), (3, 'Factory C', 'California', 150);",
+      "question": "What are the average emission levels of factories in California?",
+      "sql": "SELECT AVG(f.emissions) FROM factories f WHERE f.location = 'California';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(emissions) FROM factories WHERE location = 'California';",
+      "status": "correct"
+    },
+    {
+      "id": 356,
+      "context": "CREATE TABLE DisabilitySupportPrograms (ProgramID INT, ProgramName VARCHAR(255), Budget DECIMAL(10,2), Year INT); INSERT INTO DisabilitySupportPrograms (ProgramID, ProgramName, Budget, Year) VALUES (1, 'Sign Language Interpretation', 50000, 2023), (2, 'Assistive Technology', 75000, 2023), (3, 'Accessible Transportation', 120000, 2023), (4, 'Adaptive Equipment', 60000, 2024), (5, 'Disability Awareness Training', 80000, 2024); INSERT INTO DisabilitySupportPrograms (ProgramID, ProgramName, Budget, Year) VALUES (6, 'Inclusive Curriculum Development', 90000, 2025), (7, 'Disability Advocacy', 100000, 2025), (8, 'Accessible Housing', 110000, 2025);",
+      "question": "What is the total budget allocated for disability support programs in the year 2025, ordered by the amount of budget allocated?",
+      "sql": "SELECT ProgramName, Budget FROM DisabilitySupportPrograms WHERE Year = 2025 ORDER BY Budget DESC;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(Budget) FROM DisabilitySupportPrograms WHERE Year = 2025 ORDER BY Budget DESC;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 4427,
+      "context": "CREATE TABLE india_tourism (year INT, visitors INT, sustainability_rating INT); INSERT INTO india_tourism (year, visitors, sustainability_rating) VALUES (2018, 5000000, 3), (2019, 5500000, 4), (2020, 4000000, 5), (2021, 4500000, 5), (2022, 6000000, 4), (2023, 6500000, 4);",
+      "question": "Calculate the average number of annual visitors to India from 2018 to 2023 who prioritize sustainable tourism.",
+      "sql": "SELECT AVG(visitors) FROM india_tourism WHERE sustainability_rating >= 4 AND year BETWEEN 2018 AND 2023;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(visitors) FROM india_tourism WHERE year BETWEEN 2018 AND 2023 AND sustainability_rating = 3;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5580,
+      "context": "CREATE TABLE financial_capability (id INT, business_id INT, gender VARCHAR(255), region VARCHAR(255), score FLOAT);",
+      "question": "What is the median financial capability score for women-led businesses in South America?",
+      "sql": "SELECT MEDIAN(score) FROM financial_capability WHERE gender = 'female' AND region = 'South America';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT region, score, COUNT(*) as num FROM financial_capability WHERE region = 'South America' AND gender = 'Women' GROUP BY region, score ORDER BY score DESC LIMIT 1;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 3437,
+      "context": "CREATE TABLE inclusive_housing (id INT, city VARCHAR(50), units INT); INSERT INTO inclusive_housing (id, city, units) VALUES (1, 'Tokyo', 80), (2, 'Berlin', 90), (3, 'Tokyo', 100), (4, 'Berlin', 110);",
+      "question": "What is the total number of inclusive housing units in the cities of Tokyo, Japan and Berlin, Germany?",
+      "sql": "SELECT SUM(units) as total_units FROM inclusive_housing WHERE city IN ('Tokyo', 'Berlin');",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(units) FROM inclusive_housing WHERE city IN ('Tokyo', 'Berlin');",
+      "status": "correct"
+    },
+    {
+      "id": 2677,
+      "context": "CREATE TABLE VolunteerEvents (EventID INT, EventName TEXT, Location TEXT, EventType TEXT); INSERT INTO VolunteerEvents (EventID, EventName, Location, EventType) VALUES (1, 'Tutoring Session', 'Texas', 'Education'), (2, 'Coding Workshop', 'New York', 'Education'); CREATE TABLE VolunteerHours (HourID INT, VolunteerID INT, EventID INT, Hours INT, HourDate DATE); INSERT INTO VolunteerHours (HourID, VolunteerID, EventID, Hours, HourDate) VALUES (1, 1, 1, 5, '2022-01-01'), (2, 2, 1, 6, '2022-01-01');",
+      "question": "How many unique volunteers participated in programs in New York?",
+      "sql": "SELECT COUNT(DISTINCT VolunteerID) FROM VolunteerHours JOIN VolunteerEvents ON VolunteerHours.EventID = VolunteerEvents.EventID WHERE VolunteerEvents.Location = 'New York';",
+      "complexity": "single join",
+      "predicted": "SELECT COUNT(DISTINCT VolunteerID) FROM VolunteerHours WHERE EventID = (SELECT EventID FROM VolunteerEvents WHERE Location = 'New York');",
+      "status": "correct"
+    },
+    {
+      "id": 2028,
+      "context": "CREATE TABLE january_revenue (revenue int); INSERT INTO january_revenue (revenue) VALUES (30000), (35000), (40000);",
+      "question": "What is the total revenue generated in 'January'?",
+      "sql": "SELECT SUM(revenue) FROM january_revenue;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(revenue) FROM january_revenue WHERE month = 'January';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 784,
+      "context": "CREATE TABLE water_consumption (country VARCHAR(255), consumption FLOAT, date DATE); INSERT INTO water_consumption (country, consumption, date) VALUES ('Brazil', 20000, '2022-05-01'); INSERT INTO water_consumption (country, consumption, date) VALUES ('Egypt', 25000, '2022-05-01');",
+      "question": "List the top 2 countries with the highest water consumption in the current month.",
+      "sql": "SELECT country, consumption FROM (SELECT country, consumption, ROW_NUMBER() OVER (ORDER BY consumption DESC) as rank FROM water_consumption WHERE date >= '2022-05-01' GROUP BY country, consumption) subquery WHERE rank <= 2;",
+      "complexity": "window functions",
+      "predicted": "SELECT country, consumption FROM water_consumption WHERE date BETWEEN '2022-05-01' AND '2022-05-31' ORDER BY consumption DESC LIMIT 2;",
+      "status": "correct"
+    },
+    {
+      "id": 5333,
+      "context": "CREATE TABLE property (id INT, price INT, size_sqft INT, area VARCHAR(255), has_inclusive_policy BOOLEAN); INSERT INTO property (id, price, size_sqft, area, has_inclusive_policy) VALUES (1, 500000, 1500, 'urban', true), (2, 400000, 1200, 'urban', false);",
+      "question": "What is the maximum property price in neighborhoods with inclusive housing policies, and the minimum size of properties in those neighborhoods?",
+      "sql": "SELECT MAX(price), MIN(size_sqft) FROM property WHERE area = 'urban' AND has_inclusive_policy = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(price) FROM property WHERE has_inclusive_policy = true;",
+      "status": "wrong_result"
+    },
+    {
+      "id": 5849,
+      "context": "CREATE TABLE WasteWaterTreatment (Id INT PRIMARY KEY, Plant VARCHAR(255), Volume FLOAT, Date DATE); INSERT INTO WasteWaterTreatment (Id, Plant, Volume, Date) VALUES (1, 'Plant A', 500, '2022-02-10'); INSERT INTO WasteWaterTreatment (Id, Plant, Volume, Date) VALUES (2, 'Plant B', 600, '2022-02-10'); INSERT INTO WasteWaterTreatment (Id, Plant, Volume, Date) VALUES (3, 'Plant C', 700, '2022-02-10');",
+      "question": "What is the maximum wastewater volume treated by each plant in New York on February 10, 2022?",
+      "sql": "SELECT Plant, MAX(Volume) FROM WasteWaterTreatment WHERE Date = '2022-02-10' AND Plant IN ('Plant A', 'Plant B', 'Plant C') GROUP BY Plant;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Plant, MAX(Volume) FROM WasteWaterTreatment WHERE Date = '2022-02-10' AND Plant IN ('Plant A', 'Plant B', 'Plant C') GROUP BY Plant;",
+      "status": "correct"
+    },
+    {
+      "id": 1897,
+      "context": "CREATE TABLE climate_finance (id INT, country VARCHAR(50), sector VARCHAR(50), amount FLOAT); INSERT INTO climate_finance (id, country, sector, amount) VALUES (1, 'Brazil', 'Climate Mitigation', 2500000); INSERT INTO climate_finance (id, country, sector, amount) VALUES (2, 'Argentina', 'Climate Adaptation', 1800000); INSERT INTO climate_finance (id, country, sector, amount) VALUES (3, 'Colombia', 'Climate Mitigation', 2200000);",
+      "question": "Which countries have the highest climate finance expenditures in Latin America?",
+      "sql": "SELECT country, SUM(amount) as total_amount FROM climate_finance WHERE sector = 'Climate Mitigation' OR sector = 'Climate Adaptation' GROUP BY country ORDER BY total_amount DESC;",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, SUM(amount) FROM climate_finance WHERE country IN ('Brazil', 'Argentina', 'Colombia') GROUP BY country ORDER BY SUM(amount) DESC;",
+      "status": "correct"
+    },
+    {
+      "id": 5594,
+      "context": "CREATE TABLE customer_complaints (id INT, service VARCHAR(20), complaint_reason VARCHAR(30)); INSERT INTO customer_complaints (id, service, complaint_reason) VALUES (1, 'mobile', 'coverage'), (2, 'mobile', 'data_speed'), (3, 'broadband', 'coverage'), (4, 'broadband', 'data_speed'), (5, 'mobile', 'customer_service');",
+      "question": "What is the total number of customer complaints for each type of service?",
+      "sql": "SELECT service, COUNT(*) FROM customer_complaints GROUP BY service;",
+      "complexity": "aggregation",
+      "predicted": "SELECT service, COUNT(*) as total_complaints FROM customer_complaints GROUP BY service;",
+      "status": "correct"
+    },
+    {
+      "id": 4162,
+      "context": "CREATE TABLE accommodations (id INT, name TEXT, city TEXT, bookings INT, is_eco_friendly BOOLEAN); INSERT INTO accommodations (id, name, city, bookings, is_eco_friendly) VALUES (1, 'Eco Hotel Barcelona', 'Barcelona', 350, true), (2, 'Green Lodge Barcelona', 'Barcelona', 220, true), (3, 'Sustainable Suites Barcelona', 'Barcelona', 410, true);",
+      "question": "What is the total number of bookings for eco-friendly accommodations in Barcelona?",
+      "sql": "SELECT SUM(bookings) FROM accommodations WHERE city = 'Barcelona' AND is_eco_friendly = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(bookings) FROM accommodations WHERE is_eco_friendly = true AND city = 'Barcelona';",
+      "status": "correct"
+    },
+    {
+      "id": 3210,
+      "context": "CREATE TABLE sustainable_forest_management (id INT, region VARCHAR(255), year INT, area FLOAT); INSERT INTO sustainable_forest_management (id, region, year, area) VALUES (1, 'North America', 2019, 123456.12), (2, 'South America', 2019, 234567.12), (3, 'Europe', 2019, 345678.12);",
+      "question": "List the top 5 regions with the highest total sustainable forest management area, in square kilometers, for the year 2019?",
+      "sql": "SELECT region, SUM(area) as total_area FROM sustainable_forest_management WHERE year = 2019 GROUP BY region ORDER BY total_area DESC LIMIT 5;",
+      "complexity": "aggregation",
+      "predicted": "SELECT region, SUM(area) FROM sustainable_forest_management WHERE year = 2019 GROUP BY region ORDER BY SUM(area) DESC LIMIT 5;",
+      "status": "correct"
+    },
+    {
+      "id": 2301,
+      "context": "CREATE TABLE ethical_ai_principles (id INT, principle VARCHAR(100)); INSERT INTO ethical_ai_principles (id, principle) VALUES (1, 'Fairness'), (2, 'Transparency'), (3, 'Accountability'), (4, 'Privacy'), (5, 'Non-Discrimination');",
+      "question": "List all unique ethical AI principles.",
+      "sql": "SELECT DISTINCT principle FROM ethical_ai_principles;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT principle FROM ethical_ai_principles;",
+      "status": "correct"
+    },
+    {
+      "id": 1510,
+      "context": "CREATE TABLE events (event_id INT, event_name VARCHAR(50), event_year INT, location VARCHAR(50)); INSERT INTO events (event_id, event_name, event_year, location) VALUES (1, 'Music Festival', 2021, 'Nigeria'), (2, 'Art Exhibition', 2022, 'Egypt'), (3, 'Theater Performance', 2021, 'South Africa'); CREATE TABLE countries (country_id INT, country_name VARCHAR(50), continent VARCHAR(50)); INSERT INTO countries (country_id, country_name, continent) VALUES (1, 'Nigeria', 'Africa'), (2, 'Egypt', 'Africa'), (3, 'South Africa', 'Africa'), (4, 'Brazil', 'South America'); CREATE TABLE attendees (attendee_id INT, event_id INT, country_id INT); INSERT INTO attendees (attendee_id, event_id, country_id) VALUES (1, 1, 1), (2, 1, 2), (3, 3, 3);",
+      "question": "What is the total number of visitors from African countries who attended events in 2021?",
+      "sql": "SELECT COUNT(*) FROM attendees JOIN events ON attendees.event_id = events.event_id JOIN countries ON attendees.country_id = countries.country_id WHERE events.event_year = 2021 AND countries.continent = 'Africa';",
+      "complexity": "multiple_joins",
+      "predicted": "SELECT SUM(attendees.country_id) FROM attendees INNER JOIN countries ON attendees.country_id = countries.country_id WHERE countries.continent = 'Africa' AND events.event_year = 2021;",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 1700,
+      "context": "CREATE TABLE Visitors (id INT, community_identifier VARCHAR(255), visit_date DATE); CREATE TABLE CommunityIdentifiers (id INT, name VARCHAR(255));",
+      "question": "What is the number of visitors from the LGBTQ+ community who visited the museum in 2021?",
+      "sql": "SELECT COUNT(*) FROM Visitors INNER JOIN CommunityIdentifiers ON Visitors.community_identifier = CommunityIdentifiers.name WHERE CommunityIdentifiers.name = 'LGBTQ+ Community' AND Visitors.visit_date BETWEEN '2021-01-01' AND '2021-12-31';",
+      "complexity": "single join",
+      "predicted": "SELECT COUNT(*) FROM Visitors WHERE community_identifier = 'LGBTQ+' AND visit_date = '2021';",
+      "status": "correct"
+    },
+    {
+      "id": 926,
+      "context": "CREATE TABLE players (id INT, name VARCHAR(50), age INT, country VARCHAR(50)); INSERT INTO players (id, name, age, country) VALUES (1, 'John Doe', 25, 'USA'), (2, 'Jane Smith', 30, 'Canada'); CREATE TABLE games (id INT, name VARCHAR(50), type VARCHAR(50), price DECIMAL(5,2)); INSERT INTO games (id, name, type, price) VALUES (1, 'Game1', 'VR', 40.00), (2, 'Game2', 'Non-VR', 20.00); CREATE TABLE player_games (player_id INT, game_id INT); INSERT INTO player_games (player_id, game_id) VALUES (1, 1), (2, 1), (1, 2);",
+      "question": "What is the average age of players who play VR games and their total spending on games?",
+      "sql": "SELECT AVG(players.age), SUM(games.price) FROM players INNER JOIN player_games ON players.id = player_games.player_id INNER JOIN games ON player_games.game_id = games.id WHERE games.type = 'VR';",
+      "complexity": "multiple_joins",
+      "predicted": "SELECT AVG(age) FROM players WHERE country = 'USA' AND game_type = 'VR';",
+      "status": "invalid_sql"
+    },
+    {
+      "id": 1794,
+      "context": "CREATE TABLE members(member_id INT, name VARCHAR(50), age INT, member_region VARCHAR(50)); INSERT INTO members (member_id, name, age, member_region) VALUES (1, 'John Doe', 25, 'North America'), (2, 'Jane Smith', 30, 'Europe'), (3, 'Alice Johnson', 35, 'Asia-Pacific');",
+      "question": "What is the average age of museum members from the Asia-Pacific region?",
+      "sql": "SELECT AVG(age) FROM members WHERE member_region = 'Asia-Pacific';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(age) FROM members WHERE member_region = 'Asia-Pacific';",
+      "status": "correct"
+    }
+  ]
+}

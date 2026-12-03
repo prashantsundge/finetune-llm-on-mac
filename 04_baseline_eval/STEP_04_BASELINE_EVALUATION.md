@@ -1,8 +1,8 @@
-[← Previous: Step 03: Prepare the dataset](../03_dataset/STEP_03_PREPARE_DATASET.md) | [Home](../README.md) | Next: Step 05 (coming soon)
+[← Previous: Step 03: Prepare the dataset](../03_dataset/STEP_03_PREPARE_DATASET.md) | [Home](../README.md) | [Next: Step 05: First LoRA fine-tune →](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
 
 # Step 04: Measure the baseline
 
-> **Reading order:** document 7 of 7. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 7 of 8. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** get an honest accuracy number for the model *before* any fine-tuning, on 200 test questions it has never seen.
 
@@ -159,4 +159,4 @@ The 10-question trial gave 50.0%; the full 200 gave 56.5%. Small samples are for
 
 ---
 
-[← Previous: Step 03: Prepare the dataset](../03_dataset/STEP_03_PREPARE_DATASET.md) | [Home](../README.md) | Next: Step 05 (coming soon)
+[← Previous: Step 03: Prepare the dataset](../03_dataset/STEP_03_PREPARE_DATASET.md) | [Home](../README.md) | [Next: Step 05: First LoRA fine-tune →](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)

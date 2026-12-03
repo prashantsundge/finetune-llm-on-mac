@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 7.
+> **Reading order:** document 2 of 8.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -124,6 +124,48 @@ Read this once before the code. You do not need to memorise it; come back whenev
 | **Exact match** | Check whether the generated SQL text equals the reference text. Strict, and unfair to queries that are correct but written differently. |
 
 ---
+
+## 9. Inside the model, and how training works (added in Step 05)
+
+These terms explain what went wrong, and how it was fixed, in the first fine-tuning run.
+
+### How a model is built
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Architecture** | The design of a model: what kinds of layers it has and how they connect. Two models of the same size can have different architectures. | The floor plan of a building. |
+| **Layer** | One processing stage. Text passes through all layers in order, and each one refines the model's understanding a little. | One floor of the building. |
+| **Transformer** | The standard architecture behind almost all modern LLMs. Its key part is attention. | |
+| **Attention** | The mechanism that lets the model, while reading one token, look back at every earlier token and decide which ones matter. Very powerful, but the work grows with the *square* of the text length: twice as much text costs four times as much. | Re-reading the whole page before writing each word. |
+| **Linear attention** | A family of cheaper replacements for attention whose cost grows in a straight line with text length: twice the text, twice the cost. | |
+| **Gated DeltaNet** | The linear-attention design that Qwen3.5 uses in most of its layers (by default three of every four; the fourth uses normal attention). Instead of looking back at every earlier token, it keeps a small fixed-size **memory** and updates it once per token. "Delta" refers to the update rule: it corrects the memory by the difference between what it stored and what it should have stored. "Gated" means it has a control that decides how much old memory to keep or forget. | Keeping a running notebook: after each word, correct the notes and fade what is no longer needed, instead of re-reading the whole page. |
+| **State** | The contents of that memory at a given token. | The notebook page as it stands right now. |
+| **Hybrid architecture** | A model that mixes two kinds of layers. Qwen3.5 mixes Gated DeltaNet layers with normal attention layers to get most of the quality at lower cost. | |
+
+**Why this mattered to us.** We did not choose Gated DeltaNet; it comes with Qwen3.5. It makes the model fast and light to *run*. But the software support for *training* it was less mature: the fast GPU routine used for running cannot be used in training, so the library falls back to a slow path that processes one token at a time and stores every intermediate memory state. That is what exhausted GPU memory in our first attempt.
+
+### How training works
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Forward pass** | Running text through the model to get a prediction. | Answering a question. |
+| **Gradient** | For each trainable weight, a number saying which direction to nudge it, and how much, to reduce the loss. | A hint: "a bit more of this, a bit less of that". |
+| **Backward pass (backpropagation)** | Working backwards from the loss through every operation to compute the gradients. To do this the system must remember the intermediate results of the forward pass, which is why training needs far more memory than running. | Retracing your working to find where the mistake came from. |
+| **Optimizer (Adam)** | The rule that uses the gradients to actually change the weights. Adam is the most common one. | The student applying the hints. |
+| **Out of memory (OOM)** | The job asked for more memory than was available and crashed. | |
+| **Metal** | Apple's system for running calculations on the GPU. Errors starting with `[METAL]` come from this layer. | |
+| **Kernel (GPU kernel)** | A small hand-written, highly optimised GPU routine for one specific calculation. | A specialist tool instead of a general one. |
+| **Smoke test** | A very short trial run to check that something works at all before starting the long job. | Turning the engine on before a long drive. |
+
+### The settings that fixed the memory problem
+
+| Setting | What it does | The trade-off |
+|---|---|---|
+| **Batch size 1** | Processes one example per step instead of four, so about a quarter of the memory. | Each step is based on one example, so it is noisier. |
+| **Gradient accumulation** | Adds up the gradients from several small steps, then updates the weights once. With batch size 1 and accumulation 4, the model learns as if the batch size were 4. | No extra memory; same total work. |
+| **Gradient checkpointing** | During the backward pass, recomputes intermediate results when needed instead of storing them all. | Less memory, more time. |
+| **Fewer adapted layers (`num_layers`)** | Puts LoRA adapters on only the last few layers. Gradients only have to be traced back as far as the earliest adapted layer. | Less memory and faster, but the model has less freedom to change. |
+| **Prompt masking (`mask_prompt`)** | Only the answer part of each example counts towards the loss. The model is not asked to learn to predict the question. | Focuses learning on what matters. Not a memory setting, but used in the same run. |
 
 ## How the pieces fit together
 
