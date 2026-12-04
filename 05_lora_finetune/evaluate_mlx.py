@@ -50,9 +50,11 @@ def main():
     p.add_argument("--name", required=True, help="label for the results file, e.g. mlx_base or mlx_lora")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--data", default="03_dataset/data/test_eval.jsonl", help="question file to score")
+    p.add_argument("--model", default=MODEL, help="Hugging Face model id")
     args = p.parse_args()
 
-    model, tokenizer = load(MODEL, adapter_path=args.adapter_path)
+    # model, tokenizer = load(MODEL, adapter_path=args.adapter_path)
+    model, tokenizer = load(args.model, adapter_path=args.adapter_path)
 
     # rows = [json.loads(line) for line in DATA.open()]
     rows = [json.loads(line) for line in Path(args.data).open()]
@@ -88,7 +90,8 @@ def main():
     invalid = sum(r["status"] == "invalid_sql" for r in results)
     summary = {
         "name": args.name,
-        "model": MODEL,
+        # "model": MODEL,
+        "model": args.model,
         "adapter": args.adapter_path,
         "questions": total,
         "correct": correct,

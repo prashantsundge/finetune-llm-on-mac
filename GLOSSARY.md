@@ -183,6 +183,11 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **p-value** | How often luck alone would produce a result at least this strong. Below 0.05 is the usual line for "probably real". It says how sure, not how big. | |
 | **Validation set vs test set** | Validation is for making choices (settings, checkpoints). Test is used once at the end for the final report. Choosing by test score leaks the test set into your decisions. | Practice papers vs the real exam. |
 | **Regression** | Something that worked before a change and is broken after it. | |
+| **Epoch** | One full pass through all the training examples. | Reading the whole textbook once. |
+| **Learning curve** | The model's score measured at several points during training. | A child's marks on a test taken every week. |
+| **Plateau** | A learning curve that has gone flat: more training no longer improves the score. | Marks that stop going up however much more you revise. |
+| **Model capacity** | How much a model is able to learn and hold. Mostly set by its size (number of parameters). | How much a student of a given age can take in. |
+| **Null result** | An experiment that shows no difference. Still useful: it rules an idea out. | |
 
 ## How the pieces fit together
 
