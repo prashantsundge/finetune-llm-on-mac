@@ -1,8 +1,8 @@
-[← Previous: Step 05: First LoRA fine-tune](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | [Home](../README.md) | Next: Step 07 (coming soon)
+[← Previous: Step 05: First LoRA fine-tune](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | [Home](../README.md) | [Next: Step 07: A bigger model →](../07_bigger_model/STEP_07_BIGGER_MODEL.md)
 
 # Step 06: Experiments, making the fine-tune better
 
-> **Reading order:** document 9 of 9. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 9 of 10. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** improve on the first fine-tune by testing one idea at a time, and be able to say with confidence whether each idea helped.
 
@@ -435,4 +435,4 @@ In Experiment 3 the checkpoints at steps 2,000 and 4,000 scored about 63.5%, whi
 
 ---
 
-[← Previous: Step 05: First LoRA fine-tune](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | [Home](../README.md) | Next: Step 07 (coming soon)
+[← Previous: Step 05: First LoRA fine-tune](../05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | [Home](../README.md) | [Next: Step 07: A bigger model →](../07_bigger_model/STEP_07_BIGGER_MODEL.md)

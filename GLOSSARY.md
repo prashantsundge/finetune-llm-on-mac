@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 9.
+> **Reading order:** document 2 of 10.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -188,6 +188,8 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Plateau** | A learning curve that has gone flat: more training no longer improves the score. | Marks that stop going up however much more you revise. |
 | **Model capacity** | How much a model is able to learn and hold. Mostly set by its size (number of parameters). | How much a student of a given age can take in. |
 | **Null result** | An experiment that shows no difference. Still useful: it rules an idea out. | |
+| **QLoRA** | Training a LoRA adapter on top of a quantized (compressed) base model. The compressed model stays frozen; the adapter is trained at full quality. | Sticky notes on a photocopied textbook. |
+| **Diminishing returns** | Each extra bit of effort buying less improvement than the one before. | The tenth hour of revision helping less than the first. |
 
 ## How the pieces fit together
 

@@ -31,20 +31,26 @@ Read the documents in this order. Every document has Previous and Next links at 
 7. [Step 04: Baseline evaluation](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md)
 8. [Step 05: First LoRA fine-tune](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
 9. [Step 06: Experiments](06_experiments/STEP_06_EXPERIMENTS.md)
+10. [Step 07: A bigger model](07_bigger_model/STEP_07_BIGGER_MODEL.md)
 
-## Results so far
+## Results
 
-Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing results. Model: `Qwen3.5-0.8B` (0.8 billion parameters).
+Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing results.
 
-| Stage | Accuracy | What changed |
-|---|---|---|
-| Base model, no training | 55.3% | |
-| First LoRA fine-tune ([Step 05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)) | 58.9% | 6 minutes of training, library default settings |
-| Tuned LoRA fine-tune ([Step 06](06_experiments/STEP_06_EXPERIMENTS.md)) | **63.2%** | Gentler adapter, one full pass through the data |
+| Model | Training | Accuracy | SQL that fails to run |
+|---|---|---|---|
+| `Qwen3.5-0.8B` | none | 55.3% | 110 |
+| `Qwen3.5-0.8B` | LoRA fine-tune, 3.6 MB adapter | 63.2% | 84 |
+| `Qwen3.5-4B` | none | 73.1% | 29 |
+| `Qwen3.5-4B` | QLoRA fine-tune, 8.1 MB adapter | **75.2%** | 17 |
 
-**+7.9 points from a 3.6 MB adapter.** The tuned model fixed 135 questions the base model got wrong and broke 56 it got right.
+**From 55.3% to 75.2% on a MacBook.** What each lever was worth:
 
-The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, and one of three experiments changed nothing. Results are reported as measured.
+- Fine-tuning the small model: **+7.9 points** ([Step 06](06_experiments/STEP_06_EXPERIMENTS.md))
+- A model five times bigger, no training: **+17.8 points** over the untrained small model ([Step 07](07_bigger_model/STEP_07_BIGGER_MODEL.md))
+- Fine-tuning the big model: **+2.1 points**
+
+The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, two of the experiments changed nothing, and the final test score came in below the validation score. Results are reported as measured.
 
 ## The steps
 
@@ -59,8 +65,9 @@ Each folder has one guide (named after its step) with the commands, the code exp
 | [04](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | Measure the baseline | Evaluation, execution accuracy, error analysis | Done |
 | [05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | First LoRA fine-tune | LoRA, chat templates, memory limits, loss vs accuracy | Done |
 | [06](06_experiments/STEP_06_EXPERIMENTS.md) | Experiments: making the fine-tune better | Sample size, validation vs test, sign test, adapter strength, learning curves, model capacity | Done |
-| 07 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
-| 08 | Before vs after | Honest reporting of results | Planned |
+| [07](07_bigger_model/STEP_07_BIGGER_MODEL.md) | A bigger model | Model size, quantization, QLoRA, diminishing returns, winner's curse | Done |
+| 08 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
+| 09 | Final results and write-up | Honest reporting of results | Planned |
 
 ## Quick start
 
@@ -79,7 +86,7 @@ Then follow the reading order below.
 | | |
 |---|---|
 | Machine | MacBook Pro, M5 Max, 36 GB unified memory |
-| Learning model | `qwen3.5:0.8b` (Apache 2.0) |
+| Models | `Qwen3.5-0.8B` for learning, `Qwen3.5-4B` for the final result (Apache 2.0) |
 | Dataset | [`gretelai/synthetic_text_to_sql`](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql) (Apache 2.0) |
 | Method | Supervised fine-tuning with LoRA |
 

@@ -2,7 +2,7 @@
 
 # Step 04: Measure the baseline
 
-> **Reading order:** document 7 of 9. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 7 of 10. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** get an honest accuracy number for the model *before* any fine-tuning, on 200 test questions it has never seen.
 
