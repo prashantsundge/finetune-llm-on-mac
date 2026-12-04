@@ -2,7 +2,7 @@
 
 # Step 00: Record your system baseline
 
-> **Reading order:** document 3 of 8. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 3 of 9. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** before installing or running anything, record how much memory, disk and GPU your Mac is using. Every later step (loading a model, training) is then measured against this starting point.
 

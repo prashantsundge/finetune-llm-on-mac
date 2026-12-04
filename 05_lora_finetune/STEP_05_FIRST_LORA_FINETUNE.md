@@ -1,12 +1,14 @@
-[← Previous: Step 04: Baseline evaluation](../04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | [Home](../README.md) | Next: Step 06 (coming soon)
+[← Previous: Step 04: Baseline evaluation](../04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | [Home](../README.md) | [Next: Step 06: Experiments →](../06_experiments/STEP_06_EXPERIMENTS.md)
 
 # Step 05: First LoRA fine-tune
 
-> **Reading order:** document 8 of 8. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 8 of 9. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** fine-tune the model on 2,000 text-to-SQL examples with LoRA, then measure whether it got better on the 200 unseen test questions.
 
 **The honest headline:** training ran and the loss fell sharply, but accuracy did not improve: **64.0% before, 64.5% after.** That is one extra question out of 200, which is noise. This guide explains what was done, what went wrong along the way, and why a falling loss did not turn into better answers. Step 06 uses these findings to do better.
+
+> **Update, 2026-12-04 (from Step 06):** re-measured on a larger test set of 1,000 questions, the same adapter scores **58.9% against 55.3%** for the base model: it fixed 118 questions and broke 82. That is a small but real gain which 200 questions were too few to show. The text below is kept as originally written, because the reasoning at the time is part of the lesson. See the last entry in the lessons log.
 
 > A first fine-tune that does not help is normal. The skill is in measuring honestly, finding out why, and changing one thing at a time.
 
@@ -347,6 +349,26 @@ A net change of +1 hid 24 fixes and 23 regressions. Comparing the two runs quest
 
 It would have been easy to compare the fine-tuned model with the Step 04 Ollama number (56.5%) and claim an 8-point gain. That comparison changes two things at once, the adapter and the copy of the model, and would have been wrong. The like-for-like result is +0.5 points, and that is what is reported.
 
+### 2026-12-04: The "null result" was partly a measurement problem
+
+On 1,000 test questions instead of 200:
+
+| | Base | LoRA v1 |
+|---|---|---|
+| Correct | 553 (55.3%) | 589 (58.9%) |
+| Invalid SQL | 110 | 89 |
+| Fixed by fine-tuning | | 118 |
+| Broken by fine-tuning | | 82 |
+
+Two things changed in the picture:
+
+1. **The gain is real but small** (+3.6 points). With 118 fixes against 82 regressions, a split this uneven would happen by chance only about 1 time in 75 if the two models were equally good.
+2. **The first 200 questions were easier than average.** The base model scored 64.0% on them and 55.3% on the full 1,000. Same model, same day; the only difference is which questions were asked. This is what "noise from a small test set" looks like in practice.
+
+The diagnosis in section 4 still stands: the adapter breaks a lot of answers it should not (82 of them). Where the gain came from is also the same: aggregation (37.9% to 48.0%) and single joins (33.6% to 45.7%), while basic SQL did not move (74.3% to 73.9%).
+
+**Takeaway:** a conclusion is only as good as the measurement behind it. The first write-up was right to call +0.5 points "noise", and it would have been wrong to call the fine-tune useless.
+
 ---
 
-[← Previous: Step 04: Baseline evaluation](../04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | [Home](../README.md) | Next: Step 06 (coming soon)
+[← Previous: Step 04: Baseline evaluation](../04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | [Home](../README.md) | [Next: Step 06: Experiments →](../06_experiments/STEP_06_EXPERIMENTS.md)

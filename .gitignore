@@ -1,2 +1,3 @@
 .venv/
 05_lora_finetune/adapters/0*_adapters.safetensors
+06_experiments/adapters_*/0*_adapters.safetensors

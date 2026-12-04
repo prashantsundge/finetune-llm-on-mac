@@ -30,17 +30,18 @@ Read the documents in this order. Every document has Previous and Next links at 
 6. [Step 03: Prepare the dataset](03_dataset/STEP_03_PREPARE_DATASET.md)
 7. [Step 04: Baseline evaluation](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md)
 8. [Step 05: First LoRA fine-tune](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
+9. [Step 06: Experiments](06_experiments/STEP_06_EXPERIMENTS.md) (in progress)
 
 ## Results so far
 
-Accuracy on 200 unseen test questions, scored by running the SQL and comparing results.
+Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing results.
 
 | Stage | Model | Accuracy |
 |---|---|---|
-| Base model | `Qwen3.5-0.8B` (MLX, full precision) | 64.0% |
-| First LoRA fine-tune (Step 05) | same model + 3.6 MB adapter | 64.5% |
+| Base model | `Qwen3.5-0.8B` (MLX, full precision) | 55.3% |
+| First LoRA fine-tune (Step 05) | same model + 3.6 MB adapter | 58.9% |
 
-The first fine-tune did **not** improve accuracy: it fixed 24 questions and broke 23. [Step 05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) explains why, and Step 06 works on doing better. Results here are reported as measured, including the ones that did not work.
+The first fine-tune gives a small, real gain: it fixed 118 questions and broke 82. On the original 200-question test the same two models looked tied (64.0% vs 64.5%), which is why the test set was enlarged. [Step 05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) tells that story. Results here are reported as measured, including the ones that did not work.
 
 ## The steps
 
@@ -54,7 +55,7 @@ Each folder has one guide (named after its step) with the commands, the code exp
 | [03](03_dataset/STEP_03_PREPARE_DATASET.md) | Choose and prepare the dataset | JSONL, chat format, train/validation/test split, data cleaning | Done |
 | [04](04_baseline_eval/STEP_04_BASELINE_EVALUATION.md) | Measure the baseline | Evaluation, execution accuracy, error analysis | Done |
 | [05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | First LoRA fine-tune | LoRA, chat templates, memory limits, loss vs accuracy | Done |
-| 06 | Experiments: making the fine-tune actually help | Bigger test set, adapter strength, layers, checkpoints | Next |
+| [06](06_experiments/STEP_06_EXPERIMENTS.md) | Experiments: making the fine-tune better | Sample size, validation vs test, sign test, adapter strength | In progress |
 | 07 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
 | 08 | Before vs after | Honest reporting of results | Planned |
 

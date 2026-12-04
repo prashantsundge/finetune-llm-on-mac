@@ -9,7 +9,7 @@ from pathlib import Path
 from mlx_lm import generate, load
 
 MODEL = "mlx-community/Qwen3.5-0.8B-bf16"
-DATA = Path("03_dataset/data/test_eval.jsonl")
+# DATA = Path("03_dataset/data/test_eval.jsonl")
 OUT = Path("05_lora_finetune/results")
 
 SYSTEM = (
@@ -49,11 +49,13 @@ def main():
     p.add_argument("--adapter-path", default=None, help="folder with the LoRA adapter; omit for the base model")
     p.add_argument("--name", required=True, help="label for the results file, e.g. mlx_base or mlx_lora")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--data", default="03_dataset/data/test_eval.jsonl", help="question file to score")
     args = p.parse_args()
 
     model, tokenizer = load(MODEL, adapter_path=args.adapter_path)
 
-    rows = [json.loads(line) for line in DATA.open()]
+    # rows = [json.loads(line) for line in DATA.open()]
+    rows = [json.loads(line) for line in Path(args.data).open()]
     if args.limit:
         rows = rows[: args.limit]
 
@@ -78,6 +80,8 @@ def main():
             by_complexity[row["complexity"]][0] += 1
         results.append({**row, "predicted": predicted, "status": status})
         print(f"[{i}/{len(rows)}] {status}")
+        if i % 50 == 0:
+            print(f"[{i}/{len(rows)}]")
 
     total = len(results)
     correct = sum(r["status"] == "correct" for r in results)

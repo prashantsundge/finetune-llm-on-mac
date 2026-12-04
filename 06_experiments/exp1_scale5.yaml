@@ -1,0 +1,28 @@
+model: mlx-community/Qwen3.5-0.8B-bf16
+train: true
+data: 03_dataset/data
+# adapter_path: 05_lora_finetune/adapters
+adapter_path: 06_experiments/adapters_exp1_scale5
+
+fine_tune_type: lora
+mask_prompt: true
+seed: 42
+
+num_layers: 4
+lora_parameters:
+  rank: 8
+  # scale: 20.0
+  scale: 5.0
+  dropout: 0.0
+
+batch_size: 1
+grad_accumulation_steps: 4
+grad_checkpoint: true
+iters: 1200
+learning_rate: 0.0001
+max_seq_length: 1024
+
+steps_per_report: 20
+steps_per_eval: 100
+val_batches: 50
+save_every: 200

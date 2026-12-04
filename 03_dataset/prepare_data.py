@@ -5,7 +5,8 @@ from pathlib import Path
 from datasets import load_dataset
 
 SEED = 42
-N_TRAIN, N_VALID, N_TEST = 2000, 200, 200
+# N_TRAIN, N_VALID, N_TEST = 2000, 200, 1000
+N_TRAIN, N_VALID, N_TEST = 2000, 1000, 1000
 OUT = Path("03_dataset/data")
 
 SYSTEM = (
@@ -59,6 +60,10 @@ def write_jsonl(path, records):
             f.write(json.dumps(record) + "\n")
     print(f"{path}: {len(records)} rows")
 
+def to_eval(row):
+    """Everything needed to execute and score one question."""
+    return {"id": row["id"], "context": row["sql_context"], "question": row["sql_prompt"],
+            "sql": row["sql"], "complexity": row["sql_complexity"]}
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -73,12 +78,14 @@ def main():
     write_jsonl(OUT / "test.jsonl", [to_chat(r) for r in test])
 
     # Extra file for Step 04: everything needed to execute and score each test question
-    eval_rows = [
-        {"id": r["id"], "context": r["sql_context"], "question": r["sql_prompt"],
-         "sql": r["sql"], "complexity": r["sql_complexity"]}
-        for r in test
-    ]
-    write_jsonl(OUT / "test_eval.jsonl", eval_rows)
+    # eval_rows = [
+    #     {"id": r["id"], "context": r["sql_context"], "question": r["sql_prompt"],
+    #      "sql": r["sql"], "complexity": r["sql_complexity"]}
+    #     for r in test
+    # ]
+
+    write_jsonl(OUT / "test_eval.jsonl", [to_eval(r) for r in test])
+    write_jsonl(OUT / "valid_eval.jsonl", [to_eval(r) for r in valid])
 
     print("\nExample training row:\n", json.dumps(to_chat(train[0]), indent=2))
 

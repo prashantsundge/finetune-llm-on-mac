@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 8.
+> **Reading order:** document 2 of 9.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -166,6 +166,23 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Gradient checkpointing** | During the backward pass, recomputes intermediate results when needed instead of storing them all. | Less memory, more time. |
 | **Fewer adapted layers (`num_layers`)** | Puts LoRA adapters on only the last few layers. Gradients only have to be traced back as far as the earliest adapted layer. | Less memory and faster, but the model has less freedom to change. |
 | **Prompt masking (`mask_prompt`)** | Only the answer part of each example counts towards the loss. The model is not asked to learn to predict the question. | Focuses learning on what matters. Not a memory setting, but used in the same run. |
+
+## 10. Running experiments (added in Step 06)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Hyperparameter** | A setting you choose before training, such as scale, rank, learning rate or number of layers. Different from the weights, which the model learns. | The oven temperature, as opposed to the cake. |
+| **Hyperparameter tuning** | Trying different settings to find what works best. | |
+| **Scale (LoRA scale)** | The number the adapter's correction is multiplied by before it is added to the original layer's output: `output = original + scale × correction`. A volume knob for the adapter. It also makes every training step move the model further, so a high scale means big, rough steps. | Turning a tap: big turns overshoot, small turns settle. |
+| **Catastrophic forgetting** | A model losing abilities it had before fine-tuning. One cause is an adapter that is too strong. | Cramming for one exam and forgetting another subject. |
+| **Controlled experiment** | Changing exactly one thing between two runs, so any difference in the result has only one possible cause. | |
+| **Hypothesis and prediction** | Writing down what you expect and why before you run the experiment, so the result is able to prove you wrong. | |
+| **Sample size** | How many questions a score is based on. Bigger samples give steadier scores. | Tossing a coin 10 times vs 1,000 times. |
+| **Statistical noise** | Movement in a score caused by which questions happened to be asked, not by any real difference between models. | |
+| **Sign test** | A simple check: if two models were equally good, questions that changed outcome should split about evenly between fixed and broken. The test measures how surprising the actual split is. | Checking whether a coin is fair. |
+| **p-value** | How often luck alone would produce a result at least this strong. Below 0.05 is the usual line for "probably real". It says how sure, not how big. | |
+| **Validation set vs test set** | Validation is for making choices (settings, checkpoints). Test is used once at the end for the final report. Choosing by test score leaks the test set into your decisions. | Practice papers vs the real exam. |
+| **Regression** | Something that worked before a change and is broken after it. | |
 
 ## How the pieces fit together
 
