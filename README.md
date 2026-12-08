@@ -35,6 +35,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 11. [Step 10: Read the failures](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) (Part 2 starts here)
 12. [Step 11: An even bigger model](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
 13. [Step 12: A fairer ruler](12_fair_scoring/STEP_12_FAIR_SCORING.md)
+14. [Step 13: Let the model think first](13_thinking/STEP_13_THINKING.md)
 
 ## Results
 
@@ -86,7 +87,7 @@ For readers who have finished Part 1. One lever per step, each measured the same
 | [10](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) | Read the failures: what is truly wrong, and what is the answer key's fault | No | In progress |
 | [11](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | An even bigger model | No | Done |
 | [12](12_fair_scoring/STEP_12_FAIR_SCORING.md) | A fairer ruler: scoring that accepts right answers with extra columns | No | Done |
-| 13 | Let the model think on hard questions | No | Planned |
+| [13](13_thinking/STEP_13_THINKING.md) | Let the model think before answering | No | Done: no gain, 5 times slower, dropped |
 | 14 | Several attempts, then vote | No | Planned |
 | 15 | Show similar solved examples in the prompt | No | Planned |
 | 16 | Check and retry: run the SQL, feed errors back | No | Planned (Step 10 predicts a small gain) |
@@ -105,6 +106,7 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 | 4B, fine-tuned (Part 1 result) | 78.0% | 80.3% | 4B untrained | 58 / 20 | real gain |
 | 9B, untrained | 76.9% | 79.3% | 4B untrained | 57 / 30 | real gain, far smaller than 0.8B → 4B |
 | 9B, untrained | 76.9% | 79.3% | 4B fine-tuned | 43 / 54 | no difference |
+| 4B, untrained, thinking on (300 questions) | 71.7% | 77.3% | same model, thinking off: 74.7% strict, 77.7% fair | 11 / 20 | no gain in correctness; about 5 times slower; dropped |
 
 ## Quick start
 

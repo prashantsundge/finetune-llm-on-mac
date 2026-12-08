@@ -2,7 +2,7 @@
 
 # Step 05: First LoRA fine-tune
 
-> **Reading order:** document 8 of 13. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 8 of 14. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** fine-tune the model on 2,000 text-to-SQL examples with LoRA, then measure whether it got better on the 200 unseen test questions.
 

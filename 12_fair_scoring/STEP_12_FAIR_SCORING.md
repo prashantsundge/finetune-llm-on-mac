@@ -1,8 +1,8 @@
-[← Previous: Step 11: An even bigger model](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | [Home](../README.md) | Next: Step 13 (coming soon)
+[← Previous: Step 11: An even bigger model](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | [Home](../README.md) | [Next: Step 13: Let the model think first →](../13_thinking/STEP_13_THINKING.md)
 
 # Step 12: A fairer ruler
 
-> **Reading order:** document 13 of 13. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 13 of 14. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 2.** This step does not change any model. It changes how answers are marked, and that turns out to change what we can honestly say about fine-tuning.
 
@@ -154,4 +154,4 @@ Step 10 showed that only 12 of 220 failures were crashed queries, while 71 were 
 
 ---
 
-[← Previous: Step 11: An even bigger model](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | [Home](../README.md) | Next: Step 13 (coming soon)
+[← Previous: Step 11: An even bigger model](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | [Home](../README.md) | [Next: Step 13: Let the model think first →](../13_thinking/STEP_13_THINKING.md)

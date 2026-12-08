@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 13.
+> **Reading order:** document 2 of 14.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -205,6 +205,8 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Metric** | The rule that turns a model's answers into a score. Change the rule and the score changes, even though the answers do not. | The marking scheme for an exam. |
 | **Strict vs lenient metric** | A strict metric demands an exact match. A lenient one accepts answers that are right in substance but shaped differently. | A marker who wants the answer word for word, vs one who checks you understood. |
 | **Re-scoring** | Applying a new marking rule to saved model outputs, without running the model again. | Re-marking old exam papers with a new scheme. |
+| **Latency** | How long one answer takes to arrive. | The wait between asking and being answered. |
+| **SQL dialect** | The particular version of SQL a database speaks. A query that works in one database can fail in another. | British and American spelling: mostly the same, different in places. |
 
 ## How the pieces fit together
 

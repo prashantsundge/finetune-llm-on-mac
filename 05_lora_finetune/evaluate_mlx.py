@@ -18,15 +18,28 @@ SYSTEM = (
 )
 
 
-def ask(model, tokenizer, row):
+# def ask(model, tokenizer, row):
+#     messages = [
+#         {"role": "system", "content": SYSTEM},
+#         {"role": "user", "content": f"Schema:\n{row['context']}\n\nQuestion: {row['question']}"},
+#     ]
+#     prompt = tokenizer.apply_chat_template(
+#         messages, add_generation_prompt=True, return_dict=False, enable_thinking=False)
+#     return generate(model, tokenizer, prompt=prompt, max_tokens=300, verbose=False)
+
+def ask(model, tokenizer, row, think=False):
     messages = [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": f"Schema:\n{row['context']}\n\nQuestion: {row['question']}"},
     ]
     prompt = tokenizer.apply_chat_template(
-        messages, add_generation_prompt=True, return_dict=False, enable_thinking=False)
-    return generate(model, tokenizer, prompt=prompt, max_tokens=300, verbose=False)
-
+        messages, add_generation_prompt=True, return_dict=False, enable_thinking=think)
+    text = generate(model, tokenizer, prompt=prompt, max_tokens=2048 if think else 300, verbose=False)
+    if think:
+        if "</think>" not in text:
+            return ""  # ran out of room while still thinking
+        text = text.split("</think>")[-1]
+    return text
 
 def clean_sql(text):
     match = re.search(r"```(?:sql)?\s*(.*?)```", text, re.S | re.I)
@@ -51,6 +64,7 @@ def main():
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--data", default="03_dataset/data/test_eval.jsonl", help="question file to score")
     p.add_argument("--model", default=MODEL, help="Hugging Face model id")
+    p.add_argument("--think", action="store_true", help="let the model reason before answering")
     args = p.parse_args()
 
     # model, tokenizer = load(MODEL, adapter_path=args.adapter_path)
@@ -67,6 +81,7 @@ def main():
 
     for i, row in enumerate(rows, 1):
         predicted = clean_sql(ask(model, tokenizer, row))
+        predicted = clean_sql(ask(model, tokenizer, row, args.think))
         expected_rows = run(row["context"], row["sql"])
         predicted_rows = run(row["context"], predicted)
 

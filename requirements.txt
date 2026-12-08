@@ -1,2 +1,4 @@
-mlx-lm[train]
+ollama
+psutil
 datasets
+mlx-lm[train]
