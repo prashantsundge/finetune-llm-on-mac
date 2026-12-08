@@ -1,14 +1,48 @@
 # Fine-tune an LLM on your Mac, step by step
 
+![Platform](https://img.shields.io/badge/platform-Apple%20Silicon-black)
+![Runs with](https://img.shields.io/badge/runs%20with-Ollama-blue)
+![Trained with](https://img.shields.io/badge/trained%20with-MLX%20%2B%20LoRA-orange)
+![Python](https://img.shields.io/badge/python-3.10%2B-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Cloud GPU](https://img.shields.io/badge/cloud%20GPU-not%20needed-brightgreen)
+
 A hands-on course that takes you from "I have never run a local model" to "I fine-tuned one and measured the improvement", entirely on a MacBook. No cloud GPU, no API key, no cost.
 
-**The project:** teach a small model to turn English questions into SQL, and prove with numbers that fine-tuning made it better.
+**The project:** teach a model to turn English questions into SQL, and prove with numbers that fine-tuning made it better.
 
 **The tools:** [Ollama](https://ollama.com) to run models, Apple [MLX](https://github.com/ml-explore/mlx-lm) to fine-tune with LoRA.
 
+```mermaid
+flowchart LR
+    A[Base model] --> B[Run it<br/>Ollama]
+    B --> C[Measure it<br/>1,000 test questions]
+    C --> D[Fine-tune it<br/>MLX + LoRA]
+    D --> E[Measure again]
+    E --> F[Find out why<br/>error analysis]
+    F --> D
 ```
-Base model  ->  run it (Ollama)  ->  measure it  ->  fine-tune it (MLX + LoRA)  ->  measure again  ->  serve it (Ollama)
+
+## The result at a glance
+
+```mermaid
+xychart-beta
+    title "Accuracy on 1,000 unseen test questions (%)"
+    x-axis ["0.8B untrained", "0.8B fine-tuned", "4B untrained", "4B fine-tuned"]
+    y-axis "Correct answers (%)" 0 --> 100
+    bar [55.3, 63.2, 73.1, 75.2]
 ```
+
+| | Small model (0.8B) | Bigger model (4B) |
+|---|---|---|
+| No training | 55.3% | 73.1% |
+| Fine-tuned on a MacBook | 63.2% | **75.2%** |
+
+Three things this repo will show you that most tutorials leave out:
+
+- **The first attempt failed.** Training ran out of memory, and the first fine-tune looked like it did nothing. The guides show how each problem was found and fixed.
+- **How to know a result is real.** Every comparison reports how many questions were fixed and how many were broken, and whether the difference could be luck.
+- **What did not work.** Experiments that changed nothing are written up with the same care as the ones that helped.
 
 ## Who this is for
 
@@ -16,14 +50,14 @@ Base model  ->  run it (Ollama)  ->  measure it  ->  fine-tune it (MLX + LoRA)  
 - You have an Apple Silicon Mac (M1 or newer, 16 GB or more recommended).
 - You want to understand what every command and every line does, not just copy it.
 
-New to the vocabulary? Start with the **[Glossary](GLOSSARY.md)**: about 80 terms explained in plain English.
+New to the vocabulary? Start with the **[Glossary](GLOSSARY.md)**: more than 120 terms explained in plain English, with everyday comparisons.
 
 ## How to read this repo
 
 Read the documents in this order. Every document has Previous and Next links at the top and bottom, so you can simply keep clicking Next.
 
 1. This page
-2. [Glossary](GLOSSARY.md): every term in plain English
+2. [Glossary](GLOSSARY.md): more than 120 terms in plain English
 3. [Step 00: System baseline](00_system_baseline/STEP_00_SYSTEM_BASELINE.md)
 4. [Step 01: Run a local model](01_run_local_model/STEP_01_RUN_LOCAL_MODEL.md)
 5. [Step 02: Modelfile](02_modelfile/STEP_02_MODELFILE.md)
@@ -140,3 +174,7 @@ Smaller Macs work too; the step guides note where to pick a smaller model.
 ## Acknowledgements
 
 Models by the Qwen team, runtime by Ollama, training framework by Apple MLX, dataset by Gretel.
+
+## License
+
+Code and guides are released under the [MIT License](LICENSE). The training data comes from [`gretelai/synthetic_text_to_sql`](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql) (Apache 2.0), and the models are from the Qwen3.5 family (Apache 2.0).
