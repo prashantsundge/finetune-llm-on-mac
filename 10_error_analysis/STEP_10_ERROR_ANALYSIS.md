@@ -1,8 +1,8 @@
-[← Previous: Step 07: A bigger model](../07_bigger_model/STEP_07_BIGGER_MODEL.md) | [Home](../README.md) | [Next: Step 11: An even bigger model →](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
+[← Previous: Step 08: Use your fine-tuned model](../08_use_your_model/STEP_08_USE_YOUR_MODEL.md) | [Home](../README.md) | [Next: Step 11: An even bigger model →](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
 
 # Step 10: Read the failures (error analysis)
 
-> **Reading order:** document 11 of 14. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 12 of 15. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, first step.** Part 1 built a fine-tuned model and measured it. Part 2 is about raising accuracy, and it starts by finding out what the mistakes actually are.
 
@@ -229,4 +229,4 @@ The analyzer's categories were not designed up front. They came from reading a h
 
 ---
 
-[← Previous: Step 07: A bigger model](../07_bigger_model/STEP_07_BIGGER_MODEL.md) | [Home](../README.md) | [Next: Step 11: An even bigger model →](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
+[← Previous: Step 08: Use your fine-tuned model](../08_use_your_model/STEP_08_USE_YOUR_MODEL.md) | [Home](../README.md) | [Next: Step 11: An even bigger model →](../11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)

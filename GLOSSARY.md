@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 14.
+> **Reading order:** document 2 of 15.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 

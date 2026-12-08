@@ -44,6 +44,14 @@ Three things this repo will show you that most tutorials leave out:
 - **How to know a result is real.** Every comparison reports how many questions were fixed and how many were broken, and whether the difference could be luck.
 - **What did not work.** Experiments that changed nothing are written up with the same care as the ones that helped.
 
+## See it work
+
+The fine-tuned model answering questions about a database it has never seen ([Step 08](08_use_your_model/STEP_08_USE_YOUR_MODEL.md)):
+
+![The fine-tuned model answering four questions in the terminal](assets/demo_terminal.png)
+
+Four right answers are a demo, not a measurement. The measured accuracy is in the table above: about three answers in four are right.
+
 ## Who this is for
 
 - You know basic Python and the terminal.
@@ -66,10 +74,11 @@ Read the documents in this order. Every document has Previous and Next links at 
 8. [Step 05: First LoRA fine-tune](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
 9. [Step 06: Experiments](06_experiments/STEP_06_EXPERIMENTS.md)
 10. [Step 07: A bigger model](07_bigger_model/STEP_07_BIGGER_MODEL.md)
-11. [Step 10: Read the failures](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) (Part 2 starts here)
-12. [Step 11: An even bigger model](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
-13. [Step 12: A fairer ruler](12_fair_scoring/STEP_12_FAIR_SCORING.md)
-14. [Step 13: Let the model think first](13_thinking/STEP_13_THINKING.md)
+11. [Step 08: Use your fine-tuned model](08_use_your_model/STEP_08_USE_YOUR_MODEL.md)
+12. [Step 10: Read the failures](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) (Part 2 starts here)
+13. [Step 11: An even bigger model](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
+14. [Step 12: A fairer ruler](12_fair_scoring/STEP_12_FAIR_SCORING.md)
+15. [Step 13: Let the model think first](13_thinking/STEP_13_THINKING.md)
 
 ## Results
 
@@ -98,7 +107,7 @@ Each folder has one guide (named after its step) with the commands, the code exp
 
 ### Part 1: Fine-tune a local model and measure it honestly
 
-For beginners. Follow the steps in order.
+For beginners. Follow the steps in order. **Part 1 is complete.**
 
 | Step | Topic | You learn | Status |
 |---|---|---|---|
@@ -110,7 +119,7 @@ For beginners. Follow the steps in order.
 | [05](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md) | First LoRA fine-tune | LoRA, chat templates, memory limits, loss vs accuracy | Done |
 | [06](06_experiments/STEP_06_EXPERIMENTS.md) | Experiments: making the fine-tune better | Sample size, validation vs test, sign test, adapter strength, learning curves, model capacity | Done |
 | [07](07_bigger_model/STEP_07_BIGGER_MODEL.md) | A bigger model | Model size, quantization, QLoRA, diminishing returns, winner's curse | Done |
-| 08 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
+| [08](08_use_your_model/STEP_08_USE_YOUR_MODEL.md) | Use your fine-tuned model | Loading an adapter, a safe sandbox, demo versus evaluation | Done |
 
 ### Part 2: Raise the accuracy
 

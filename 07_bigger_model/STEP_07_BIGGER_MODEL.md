@@ -1,8 +1,8 @@
-[← Previous: Step 06: Experiments](../06_experiments/STEP_06_EXPERIMENTS.md) | [Home](../README.md) | [Next: Step 10: Read the failures →](../10_error_analysis/STEP_10_ERROR_ANALYSIS.md)
+[← Previous: Step 06: Experiments](../06_experiments/STEP_06_EXPERIMENTS.md) | [Home](../README.md) | [Next: Step 08: Use your fine-tuned model →](../08_use_your_model/STEP_08_USE_YOUR_MODEL.md)
 
 # Step 07: A bigger model
 
-> **Reading order:** document 10 of 14. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 10 of 15. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** find out how much a model five times bigger helps, first with no training at all, then with the fine-tuning recipe learned in Step 06.
 
@@ -323,4 +323,4 @@ Mid-pass checkpoints were worse than end-of-pass checkpoints for both the small 
 
 ---
 
-[← Previous: Step 06: Experiments](../06_experiments/STEP_06_EXPERIMENTS.md) | [Home](../README.md) | [Next: Step 10: Read the failures →](../10_error_analysis/STEP_10_ERROR_ANALYSIS.md)
+[← Previous: Step 06: Experiments](../06_experiments/STEP_06_EXPERIMENTS.md) | [Home](../README.md) | [Next: Step 08: Use your fine-tuned model →](../08_use_your_model/STEP_08_USE_YOUR_MODEL.md)

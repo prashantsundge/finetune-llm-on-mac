@@ -2,7 +2,7 @@
 
 # Step 06: Experiments, making the fine-tune better
 
-> **Reading order:** document 9 of 14. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 9 of 15. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** improve on the first fine-tune by testing one idea at a time, and be able to say with confidence whether each idea helped.
 

@@ -2,7 +2,7 @@
 
 # Step 12: A fairer ruler
 
-> **Reading order:** document 13 of 14. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 14 of 15. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 2.** This step does not change any model. It changes how answers are marked, and that turns out to change what we can honestly say about fine-tuning.
 

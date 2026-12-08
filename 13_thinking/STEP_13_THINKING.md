@@ -2,7 +2,7 @@
 
 # Step 13: Let the model think first
 
-> **Reading order:** document 14 of 14. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 15 of 15. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 3.** The first lever aimed at the model's real mistakes.
 
