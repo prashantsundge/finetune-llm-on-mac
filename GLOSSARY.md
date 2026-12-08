@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 10.
+> **Reading order:** document 2 of 13.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -190,6 +190,21 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Null result** | An experiment that shows no difference. Still useful: it rules an idea out. | |
 | **QLoRA** | Training a LoRA adapter on top of a quantized (compressed) base model. The compressed model stays frozen; the adapter is trained at full quality. | Sticky notes on a photocopied textbook. |
 | **Diminishing returns** | Each extra bit of effort buying less improvement than the one before. | The tenth hour of revision helping less than the first. |
+
+## 11. Reading the failures (added in Step 10)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Error analysis** | Reading and sorting a model's wrong answers to find out what kinds of mistake there are. | A doctor examining the patient before prescribing. |
+| **Failure category** | A named kind of failure. You discover categories by reading examples, not by guessing. | Sorting returned exam papers into piles by type of mistake. |
+| **Sampling** | Looking at a part of the data, chosen so that it represents the whole. | Tasting a spoonful of soup instead of the whole pot. |
+| **Stratified sample** | A sample that takes a share from each group in proportion to its size. | Stirring the soup first, so the spoonful has a bit of everything. |
+| **Annotation / manual review** | A person judging examples and recording a verdict. | A teacher marking by hand. |
+| **Answer key error** | A mistake in the reference ("gold") answer. It makes a correct model answer look wrong. | A wrong answer printed at the back of the textbook. |
+| **Strict scoring** | A marking rule that demands an exact match, and so rejects answers that are right but shaped differently. | Marking "4.0" wrong because the key says "4". |
+| **Metric** | The rule that turns a model's answers into a score. Change the rule and the score changes, even though the answers do not. | The marking scheme for an exam. |
+| **Strict vs lenient metric** | A strict metric demands an exact match. A lenient one accepts answers that are right in substance but shaped differently. | A marker who wants the answer word for word, vs one who checks you understood. |
+| **Re-scoring** | Applying a new marking rule to saved model outputs, without running the model again. | Re-marking old exam papers with a new scheme. |
 
 ## How the pieces fit together
 

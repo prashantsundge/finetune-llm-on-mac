@@ -32,6 +32,9 @@ Read the documents in this order. Every document has Previous and Next links at 
 8. [Step 05: First LoRA fine-tune](05_lora_finetune/STEP_05_FIRST_LORA_FINETUNE.md)
 9. [Step 06: Experiments](06_experiments/STEP_06_EXPERIMENTS.md)
 10. [Step 07: A bigger model](07_bigger_model/STEP_07_BIGGER_MODEL.md)
+11. [Step 10: Read the failures](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) (Part 2 starts here)
+12. [Step 11: An even bigger model](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md)
+13. [Step 12: A fairer ruler](12_fair_scoring/STEP_12_FAIR_SCORING.md)
 
 ## Results
 
@@ -54,7 +57,13 @@ The path was not smooth, and the guides say so: the first training attempt ran o
 
 ## The steps
 
+The repo has two parts. Part 1 is a complete project on its own. Part 2 is for going further.
+
 Each folder has one guide (named after its step) with the commands, the code explained line by line, real output from a real run, and a "lessons learned" log of what went wrong and how it was fixed.
+
+### Part 1: Fine-tune a local model and measure it honestly
+
+For beginners. Follow the steps in order.
 
 | Step | Topic | You learn | Status |
 |---|---|---|---|
@@ -67,7 +76,35 @@ Each folder has one guide (named after its step) with the commands, the code exp
 | [06](06_experiments/STEP_06_EXPERIMENTS.md) | Experiments: making the fine-tune better | Sample size, validation vs test, sign test, adapter strength, learning curves, model capacity | Done |
 | [07](07_bigger_model/STEP_07_BIGGER_MODEL.md) | A bigger model | Model size, quantization, QLoRA, diminishing returns, winner's curse | Done |
 | 08 | Export the fine-tuned model to Ollama | Adapters, fusing, GGUF | Planned |
-| 09 | Final results and write-up | Honest reporting of results | Planned |
+
+### Part 2: Raise the accuracy
+
+For readers who have finished Part 1. One lever per step, each measured the same way: a hypothesis, one change, a validation score, and counts of questions fixed and broken.
+
+| Step | Lever | Needs training? | Status |
+|---|---|---|---|
+| [10](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) | Read the failures: what is truly wrong, and what is the answer key's fault | No | In progress |
+| [11](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | An even bigger model | No | Done |
+| [12](12_fair_scoring/STEP_12_FAIR_SCORING.md) | A fairer ruler: scoring that accepts right answers with extra columns | No | Done |
+| 13 | Let the model think on hard questions | No | Planned |
+| 14 | Several attempts, then vote | No | Planned |
+| 15 | Show similar solved examples in the prompt | No | Planned |
+| 16 | Check and retry: run the SQL, feed errors back | No | Planned (Step 10 predicts a small gain) |
+| 17 | More and better-targeted training data | Yes | Planned |
+| 18 | A realistic benchmark (BIRD) | No | Planned |
+
+#### Part 2 scoreboard
+
+Validation accuracy on 1,000 questions. Every lever gets a row, including the ones that change nothing. **Strict** demands an exact match; **fair** also accepts right answers that carry extra columns ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md)).
+
+| Configuration | Strict | Fair | Compared with | Fixed / broken (strict) | Verdict |
+|---|---|---|---|---|---|
+| 0.8B, untrained | 53.6% | 60.4% | | | |
+| 0.8B, fine-tuned | 63.6% | 66.2% | 0.8B untrained | 144 / 44 | real gain; about 4 of the 10 strict points are layout, not correctness |
+| 4B, untrained | 74.2% | 76.8% | | | reference for Part 2 |
+| 4B, fine-tuned (Part 1 result) | 78.0% | 80.3% | 4B untrained | 58 / 20 | real gain |
+| 9B, untrained | 76.9% | 79.3% | 4B untrained | 57 / 30 | real gain, far smaller than 0.8B → 4B |
+| 9B, untrained | 76.9% | 79.3% | 4B fine-tuned | 43 / 54 | no difference |
 
 ## Quick start
 
