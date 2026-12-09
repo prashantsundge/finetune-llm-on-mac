@@ -1,8 +1,8 @@
-[← Previous: Step 12: A fairer ruler](../12_fair_scoring/STEP_12_FAIR_SCORING.md) | [Home](../README.md) | Next: Step 14 (coming soon)
+[← Previous: Step 12: A fairer ruler](../12_fair_scoring/STEP_12_FAIR_SCORING.md) | [Home](../README.md) | [Next: Step 14: Several attempts, then vote →](../14_vote/STEP_14_VOTING.md)
 
 # Step 13: Let the model think first
 
-> **Reading order:** document 15 of 15. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 15 of 16. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 3.** The first lever aimed at the model's real mistakes.
 
@@ -157,4 +157,4 @@ A 300-question run cannot prove a small effect is absent. But the full run would
 
 ---
 
-[← Previous: Step 12: A fairer ruler](../12_fair_scoring/STEP_12_FAIR_SCORING.md) | [Home](../README.md) | Next: Step 14 (coming soon)
+[← Previous: Step 12: A fairer ruler](../12_fair_scoring/STEP_12_FAIR_SCORING.md) | [Home](../README.md) | [Next: Step 14: Several attempts, then vote →](../14_vote/STEP_14_VOTING.md)

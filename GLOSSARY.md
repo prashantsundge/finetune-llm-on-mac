@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 15.
+> **Reading order:** document 2 of 16.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -205,8 +205,24 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Metric** | The rule that turns a model's answers into a score. Change the rule and the score changes, even though the answers do not. | The marking scheme for an exam. |
 | **Strict vs lenient metric** | A strict metric demands an exact match. A lenient one accepts answers that are right in substance but shaped differently. | A marker who wants the answer word for word, vs one who checks you understood. |
 | **Re-scoring** | Applying a new marking rule to saved model outputs, without running the model again. | Re-marking old exam papers with a new scheme. |
+| **Unit test** | A small check with a known right answer, run automatically to confirm a piece of code behaves as intended. | A teacher marking a few sample papers to check the marking scheme works. |
+| **Edge case** | An unusual input that code often handles badly: duplicates, ties, empty results. | The awkward question nobody thought to ask. |
+| **Multiset (bag)** | A collection where duplicates are counted. Two identical rows are two rows, not one. | A bag of coins: three 1-rupee coins are still three coins. |
 | **Latency** | How long one answer takes to arrive. | The wait between asking and being answered. |
 | **SQL dialect** | The particular version of SQL a database speaks. A query that works in one database can fail in another. | British and American spelling: mostly the same, different in places. |
+
+## 12. Confidence and voting (added in Step 14)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Sampling** | Generating an answer with some randomness, so that asking again can give a different answer. | Answering quickly off the top of your head instead of carefully. |
+| **Self-consistency (majority voting)** | Asking the model the same question several times and keeping the answer most attempts agree on. | Asking five people and going with the majority. |
+| **Confidence signal** | A number that indicates how likely an answer is to be right. Here: how many of five attempts agreed. | How sure someone sounds, if that actually matched how often they were right. |
+| **Calibration** | Whether confidence matches reality. A well-calibrated system that says "90% sure" is right about 9 times in 10. | A weather forecaster whose "70% chance of rain" days are rainy 70% of the time. |
+| **Selective answering (abstention)** | Answering only when confident, and saying "I'm not sure" otherwise. | A student who leaves a question blank instead of guessing. |
+| **Coverage** | The share of questions that get an answer when the system is allowed to decline. | How many exam questions were attempted. |
+| **Systematic vs random error** | A systematic error is the same mistake every time. A random error varies from one attempt to the next. Voting only helps with random errors. | Believing 7 × 8 is 54 (systematic) vs a slip of the pen (random). |
+| **Upper bound (oracle)** | The best score a method could reach if everything went perfectly. A ceiling to compare against, not something you can achieve. | The mark you would get if you always chose your best draft. |
 
 ## How the pieces fit together
 

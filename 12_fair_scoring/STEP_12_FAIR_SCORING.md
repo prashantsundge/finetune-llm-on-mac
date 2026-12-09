@@ -2,7 +2,7 @@
 
 # Step 12: A fairer ruler
 
-> **Reading order:** document 14 of 15. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 14 of 16. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 2.** This step does not change any model. It changes how answers are marked, and that turns out to change what we can honestly say about fine-tuning.
 
@@ -52,9 +52,9 @@ It needs no model and no GPU. It re-reads result files that already exist, so ev
 | Part | What it does |
 |---|---|
 | `norm()` | Rounds decimals to two places, so `2.50001` and `2.5` count as the same |
-| `as_set()` | Sorts the rows, so row order does not matter |
-| `fair_match()`, first half | For each column of the reference answer, finds a column in the model's answer holding the same values. If one cannot be found, the answer fails. |
-| `fair_match()`, second half | Drops the model's extra columns, then compares what is left row by row |
+| `as_bag()` | Sorts the rows, so row order does not matter. Duplicate rows are kept. |
+| `fair_match()`, first half | For each column of the reference answer, lists the columns in the model's answer that hold the same values. If none can be found, the answer fails. |
+| `fair_match()`, second half | Tries each way of pairing the columns, drops the model's extra columns, and compares what is left row by row |
 | `main()` | Prints the strict score, the fair score, and the gap for each file |
 
 ### Why the second half matters
@@ -134,7 +134,64 @@ Part 1 reported that fine-tuning was worth +10 points to the small model and +3.
 | **Output format** | The shape of an answer, such as which columns appear, as opposed to whether its content is right |
 | **Re-scoring** | Applying a new marking rule to saved outputs, without running the model again |
 
-## 8. Lessons learned (append-only log)
+## 8. Reader feedback: testing the ruler itself
+
+*Added 2026-12-09, after this step was shared publicly.*
+
+A reader raised a fair challenge: could the "extra columns are forgiven" rule accept an answer that is actually different? Their example: the question asks for a total per state, and the model adds a customer ID column, which splits each state into several rows. They suggested comparing rows as a **multiset** (a collection where duplicates are counted, so two identical rows are not merged into one) and adding test cases with **tied values**.
+
+### What was checked
+
+A ruler that is used to judge everything else deserves its own tests. So a small test file was written with 12 hand-made cases, each with a known right answer.
+
+File: [`test_rescore.py`](test_rescore.py)
+
+```bash
+cd 12_fair_scoring && python test_rescore.py
+```
+
+| Case | Should it be accepted? |
+|---|---|
+| Identical results | Yes |
+| Extra label column | Yes |
+| Columns in another order | Yes |
+| Tiny decimal difference | Yes |
+| Missing column | No |
+| Values attached to the wrong rows | No |
+| **Extra column that changes the grouping (more rows)** | **No** |
+| **Duplicate rows merged into one** | **No** |
+| Duplicate rows present in both | Yes |
+| **Tied columns: an extra column holds the same values in another order** | **Yes** |
+| Tied columns with no correct pairing | No |
+| Crashed query | No |
+
+### What the tests found
+
+**The reader's two specific worries were already handled.** An extra column that changes the number of rows is rejected, because the rule requires the same row count. Duplicate rows are kept, because rows are compared as a sorted list, not as a set.
+
+**But their suggestion to test tied values exposed a real gap.** The original code matched each reference column to the *first* model column holding the same values. When two model columns hold the same values in a different order, the first one can be the wrong one, and a correct answer gets rejected.
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Test cases passed | 11 of 12 | 12 of 12 |
+
+Note the direction of the error. The old code could wrongly **reject** a correct answer. It could not wrongly **accept** an incorrect one, because the final step always compares whole rows. So the fair scores reported so far were, if anything, slightly too low, never too high.
+
+### The fix
+
+`fair_match()` now lists every model column that could stand in for each reference column, and tries each combination until one lines up row by row, instead of settling for the first match.
+
+### Did it change any result?
+
+All eight saved runs were re-scored with the corrected code. **Every score is unchanged.** The gap was real in principle and did not occur in this data.
+
+### A mistake in the tests themselves
+
+The first version of one test case was wrong. It was meant to be an example with no correct pairing, but a correct pairing did exist (with the two columns swapped), so the corrected code "failed" a test by giving the right answer. The test was fixed, not the code.
+
+When a test fails, there are two suspects: the code and the test.
+
+## 9. Lessons learned (append-only log)
 
 ### 2026-12-08: The marking rule is part of the result
 
@@ -151,6 +208,22 @@ Fine-tuning's +10 points on the small model was about 6 points of getting more r
 ### 2026-12-08: Error analysis chose this step
 
 Step 10 showed that only 12 of 220 failures were crashed queries, while 71 were column-shape differences. That is why this step came before the "check and retry" idea, which could have gained at most 1.2 points.
+
+### 2026-12-09: Publishing the work found a bug that private work did not
+
+Two readers commented within a day. One asked a design question worth answering (which ruler is the default?). The other suggested tests that exposed a real gap in the scoring code. Neither would have happened with the repo kept private. Share work early, and treat criticism as free review.
+
+### 2026-12-09: Test the measuring tool, not only the model
+
+Twelve hand-made cases with known answers took minutes to write and found a flaw in a function that every Part 2 result depends on. Any scoring code should have a small set of such cases, including the awkward ones: duplicates, ties, empty results.
+
+### 2026-12-09: Know which way your tool can be wrong
+
+The flaw could only reject correct answers, never accept wrong ones. That mattered more than the flaw itself: it meant no reported score was inflated. When you find a bug in a metric, work out the direction of the error before deciding how worried to be.
+
+### 2026-12-09: Which ruler is the default?
+
+Asked by a reader. The position taken here: **strict is the headline number**, because it is the rule other people use and can be compared with published results. **Fair is the diagnostic**, used to explain where a strict difference comes from. If the model's output is read by a program, strict is also the one that matters in practice, since a program needs a predictable shape. If the output is read by a person, fair is closer to what that person experiences. Both are always reported.
 
 ---
 

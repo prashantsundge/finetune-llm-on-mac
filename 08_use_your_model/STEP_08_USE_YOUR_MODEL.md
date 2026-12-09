@@ -2,7 +2,7 @@
 
 # Step 08: Use your fine-tuned model
 
-> **Reading order:** document 11 of 15. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 11 of 16. Start at the [Home page](../README.md) if you arrived here first.
 
 **The last step of Part 1.** Everything so far measured the model with scripts and scores. This step puts it to work: you type a question in English, the model writes SQL, and you see the answer.
 

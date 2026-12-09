@@ -2,7 +2,7 @@
 
 # Step 10: Read the failures (error analysis)
 
-> **Reading order:** document 12 of 15. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 12 of 16. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, first step.** Part 1 built a fine-tuned model and measured it. Part 2 is about raising accuracy, and it starts by finding out what the mistakes actually are.
 
