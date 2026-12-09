@@ -138,7 +138,7 @@ Part 1 reported that fine-tuning was worth +10 points to the small model and +3.
 
 *Added 2026-12-09, after this step was shared publicly.*
 
-A reader raised a fair challenge: could the "extra columns are forgiven" rule accept an answer that is actually different? Their example: the question asks for a total per state, and the model adds a customer ID column, which splits each state into several rows. They suggested comparing rows as a **multiset** (a collection where duplicates are counted, so two identical rows are not merged into one) and adding test cases with **tied values**.
+A reader on dev.to, [eqvero](https://dev.to/eqvero), raised a fair challenge: could the "extra columns are forgiven" rule accept an answer that is actually different? Their example: the question asks for a total per state, and the model adds a customer ID column, which splits each state into several rows. They suggested comparing rows as a **multiset** (a collection where duplicates are counted, so two identical rows are not merged into one) and adding test cases with **tied values**.
 
 ### What was checked
 
@@ -169,7 +169,7 @@ cd 12_fair_scoring && python test_rescore.py
 
 **The reader's two specific worries were already handled.** An extra column that changes the number of rows is rejected, because the rule requires the same row count. Duplicate rows are kept, because rows are compared as a sorted list, not as a set.
 
-**But their suggestion to test tied values exposed a real gap.** The original code matched each reference column to the *first* model column holding the same values. When two model columns hold the same values in a different order, the first one can be the wrong one, and a correct answer gets rejected.
+**But the suggestion to test tied values exposed a real gap.** The original code matched each reference column to the *first* model column holding the same values. When two model columns hold the same values in a different order, the first one can be the wrong one, and a correct answer gets rejected.
 
 | | Before the fix | After the fix |
 |---|---|---|
@@ -178,6 +178,8 @@ cd 12_fair_scoring && python test_rescore.py
 Note the direction of the error. The old code could wrongly **reject** a correct answer. It could not wrongly **accept** an incorrect one, because the final step always compares whole rows. So the fair scores reported so far were, if anything, slightly too low, never too high.
 
 ### The fix
+
+*Credit: the tied-value test that found this gap was suggested by [eqvero](https://dev.to/eqvero).*
 
 `fair_match()` now lists every model column that could stand in for each reference column, and tries each combination until one lines up row by row, instead of settling for the first match.
 

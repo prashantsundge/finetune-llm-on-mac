@@ -186,6 +186,12 @@ Smaller Macs work too; the step guides note where to pick a smaller model.
 
 Models by the Qwen team, runtime by Ollama, training framework by Apple MLX, dataset by Gretel.
 
+**Thanks to readers who improved this repo:**
+
+- [eqvero](https://dev.to/eqvero), whose suggestion to test tied values found a gap in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 8).
+
+Found a mistake or have a better way? Open an issue or comment on the write-ups. Corrections are credited here.
+
 ## License
 
 Code and guides are released under the [MIT License](LICENSE). The training data comes from [`gretelai/synthetic_text_to_sql`](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql) (Apache 2.0), and the models are from the Qwen3.5 family (Apache 2.0).
