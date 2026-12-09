@@ -225,7 +225,22 @@ The flaw could only reject correct answers, never accept wrong ones. That matter
 
 ### 2026-12-09: Which ruler is the default?
 
-Asked by a reader. The position taken here: **strict is the headline number**, because it is the rule other people use and can be compared with published results. **Fair is the diagnostic**, used to explain where a strict difference comes from. If the model's output is read by a program, strict is also the one that matters in practice, since a program needs a predictable shape. If the output is read by a person, fair is closer to what that person experiences. Both are always reported.
+Asked by a reader on dev.to, [Abdullah Naseer](https://dev.to/userxnom). The position taken here: **strict is the headline number**, because it is the rule other people use and can be compared with published results. **Fair is the diagnostic**, used to explain where a strict difference comes from. If the model's output is read by a program, strict is also the one that matters in practice, since a program needs a predictable shape. If the output is read by a person, fair is closer to what that person experiences. Both are always reported.
+
+### 2026-12-09: Does the format share shrink on a bigger model?
+
+A follow-up question from [Abdullah Naseer](https://dev.to/userxnom): on the small model about 4 of the 10 points from fine-tuning were format, not correctness. Does that share stay at about four points on a bigger model, or shrink?
+
+It shrinks to almost nothing.
+
+| Model | Strict gain from fine-tuning | Fair gain | Format share |
+|---|---|---|---|
+| 0.8B | +10.0 | +5.8 | about 4.2 points |
+| 4B | +3.8 | +3.5 | about 0.3 points |
+
+The untrained models show why. The fair ruler lifted the untrained 0.8B by 6.8 points and the untrained 4B by only 2.6. The small model wrote right answers in the wrong shape; the bigger model already wrote them in roughly the expected shape, so fine-tuning had little format left to teach it.
+
+**Takeaway:** part of what fine-tuning does for a small model is teach it to follow the expected output format. A bigger model largely arrives with that skill.
 
 ---
 

@@ -189,6 +189,7 @@ Models by the Qwen team, runtime by Ollama, training framework by Apple MLX, dat
 **Thanks to readers who improved this repo:**
 
 - [eqvero](https://dev.to/eqvero), whose suggestion to test tied values found a gap in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 8).
+- [Abdullah Naseer](https://dev.to/userxnom), whose questions on which ruler should be the default, and whether the format share shrinks on a bigger model, are answered in [Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md).
 
 Found a mistake or have a better way? Open an issue or comment on the write-ups. Corrections are credited here.
 
