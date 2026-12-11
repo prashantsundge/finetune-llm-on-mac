@@ -193,7 +193,71 @@ The first version of one test case was wrong. It was meant to be an example with
 
 When a test fails, there are two suspects: the code and the test.
 
-## 9. Lessons learned (append-only log)
+## 9. Reader feedback: what does an answer with no thought score?
+
+*Added 2026-12-11.*
+
+A second reader on dev.to, [senanurcetin](https://dev.to/senanurcetin), shared a story from medical imaging. Their model scored very well on an eye-disease grading task, until they found that a classifier which **never saw the images** could already reach a surprisingly high score on the same data. The metric had been computed correctly. Nobody had asked what a model with no real information could reach. Since then, they put a **no-signal baseline** next to every headline number.
+
+### The idea in simple words
+
+Before praising a student for 60% on a quiz, ask what someone would get by writing the same answer to every question without reading it. If that is 5%, then 60% is impressive. If that is 50%, it is not.
+
+A **no-signal baseline** is a "model" that ignores the question completely. Its score is the **floor**: the mark you get for nothing. Every real score should be read as "this much above the floor".
+
+### Two no-signal answers for text-to-SQL
+
+Neither reads the question. Each just looks up the name of the first table.
+
+| No-signal answer | What it does |
+|---|---|
+| `SELECT * FROM <first table>;` | Returns every row and every column |
+| `SELECT COUNT(*) FROM <first table>;` | Returns the number of rows |
+
+File: [`no_signal_baseline.py`](no_signal_baseline.py)
+
+```bash
+python 12_fair_scoring/no_signal_baseline.py
+```
+
+### Result on 1,000 validation questions
+
+| Answer | Strict | Fair |
+|---|---|---|
+| `SELECT COUNT(*) FROM <first table>` | 5.9% | 5.9% |
+| `SELECT * FROM <first table>` | 1.7% | **17.0%** |
+| For comparison: 0.8B model, untrained | 53.6% | 60.4% |
+| For comparison: 4B model, fine-tuned | 78.0% | 80.3% |
+
+### What this says
+
+**The strict floor is about 6%.** Always answering "count the rows" is right 59 times in 1,000. The tables in this dataset are tiny, and "how many ...?" is a common question, so now and then the count of all rows happens to be the answer.
+
+**The fair floor is 17%, and that is a weakness of the fair ruler.** "Return everything" never reads the question, yet the fair rule accepts it one time in six. The reason: the fair rule forgives extra columns. Whenever the correct answer is "some columns of every row", dumping the whole table contains it.
+
+So the fair ruler can be gamed by a model that returns too much. It measures "is the right answer somewhere in the output", which is more generous than "is this a good answer".
+
+### Did our models benefit from this?
+
+The question that matters is whether the models' fair scores were inflated by `SELECT *` answers. Counting the answers that the fair rule accepted and the strict rule did not:
+
+| Model | Accepted by fair only | Of those, used `SELECT *` |
+|---|---|---|
+| 0.8B, untrained | 68 | 0 |
+| 0.8B, fine-tuned | 26 | 2 |
+| 4B, untrained | 26 | 4 |
+| 4B, fine-tuned | 23 | 8 |
+| 9B, untrained | 24 | 6 |
+
+Only a few. The fair-only credits mostly come from answers with one or two extra columns, which was the intent. But for the best model, 8 of its 23 fair-only credits are `SELECT *` answers, which is 0.8 points that a careful reviewer might not grant.
+
+### What changes
+
+- **The fair score is an upper estimate.** The true "a person would accept this" score lies between strict and fair.
+- **Strict stays the headline number**, now with a second reason: its floor is low (about 6%), so it is hard to score well on by accident.
+- **Both floors are added to the scoreboard**, so every score can be read against them.
+
+## 10. Lessons learned (append-only log)
 
 ### 2026-12-08: The marking rule is part of the result
 
@@ -241,6 +305,18 @@ It shrinks to almost nothing.
 The untrained models show why. The fair ruler lifted the untrained 0.8B by 6.8 points and the untrained 4B by only 2.6. The small model wrote right answers in the wrong shape; the bigger model already wrote them in roughly the expected shape, so fine-tuning had little format left to teach it.
 
 **Takeaway:** part of what fine-tuning does for a small model is teach it to follow the expected output format. A bigger model largely arrives with that skill.
+
+### 2026-12-11: Every headline number needs a floor beside it
+
+A reader's story about a model that scored well without seeing its input prompted a check here. Two answers that never read the question score 5.9% (strict) and 17.0% (fair). Neither number was known before. A score means little until you know what scoring nothing-in-particular gets.
+
+### 2026-12-11: A more generous metric is easier to game
+
+The fair ruler was built to stop punishing right answers with an extra column. The same generosity gives 17% to "return the whole table". Every metric rewards something other than what you meant; a no-signal baseline is a quick way to find out what.
+
+### 2026-12-11: The fixed-and-broken count has a name
+
+The comparison used since Step 06 (count questions fixed and broken, then ask how likely that split is by chance) is the exact form of **McNemar's test**. [senanurcetin](https://dev.to/senanurcetin) pointed this out, and also why it is more sensitive than comparing two accuracies: questions that both models get right, or both get wrong, say nothing about which model is better. Only the questions where they differ carry information.
 
 ---
 

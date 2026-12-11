@@ -179,7 +179,7 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Hypothesis and prediction** | Writing down what you expect and why before you run the experiment, so the result is able to prove you wrong. | |
 | **Sample size** | How many questions a score is based on. Bigger samples give steadier scores. | Tossing a coin 10 times vs 1,000 times. |
 | **Statistical noise** | Movement in a score caused by which questions happened to be asked, not by any real difference between models. | |
-| **Sign test** | A simple check: if two models were equally good, questions that changed outcome should split about evenly between fixed and broken. The test measures how surprising the actual split is. | Checking whether a coin is fair. |
+| **Sign test (exact McNemar's test)** | A simple check: if two models were equally good, questions that changed outcome should split about evenly between fixed and broken. The test measures how surprising the actual split is. Questions both models get right, or both get wrong, are ignored, because they say nothing about which is better. | Checking whether a coin is fair. |
 | **p-value** | How often luck alone would produce a result at least this strong. Below 0.05 is the usual line for "probably real". It says how sure, not how big. | |
 | **Validation set vs test set** | Validation is for making choices (settings, checkpoints). Test is used once at the end for the final report. Choosing by test score leaks the test set into your decisions. | Practice papers vs the real exam. |
 | **Regression** | Something that worked before a change and is broken after it. | |
@@ -208,6 +208,9 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Unit test** | A small check with a known right answer, run automatically to confirm a piece of code behaves as intended. | A teacher marking a few sample papers to check the marking scheme works. |
 | **Edge case** | An unusual input that code often handles badly: duplicates, ties, empty results. | The awkward question nobody thought to ask. |
 | **Multiset (bag)** | A collection where duplicates are counted. Two identical rows are two rows, not one. | A bag of coins: three 1-rupee coins are still three coins. |
+| **No-signal baseline** | A "model" that ignores the question and gives the same kind of answer every time. Its score is what you get for nothing. | Writing the same answer to every quiz question without reading it. |
+| **Floor** | The lowest score a method gets without doing anything clever. Real scores should be read as "this much above the floor". | The marks you get for writing your name. |
+| **Gaming a metric** | Scoring well by exploiting how the marking works instead of by being right. | Writing down everything you know and hoping the answer is in there somewhere. |
 | **Latency** | How long one answer takes to arrive. | The wait between asking and being answered. |
 | **SQL dialect** | The particular version of SQL a database speaks. A query that works in one database can fail in another. | British and American spelling: mostly the same, different in places. |
 

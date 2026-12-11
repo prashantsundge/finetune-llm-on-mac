@@ -144,6 +144,8 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 
 | Configuration | Strict | Fair | Compared with | Fixed / broken (strict) | Verdict |
 |---|---|---|---|---|---|
+| No-signal answer: `SELECT COUNT(*)` on the first table | 5.9% | 5.9% | | | the floor for strict scoring |
+| No-signal answer: `SELECT *` on the first table | 1.7% | 17.0% | | | the floor for fair scoring; shows the fair ruler can be gamed |
 | 0.8B, untrained | 53.6% | 60.4% | | | |
 | 0.8B, fine-tuned | 63.6% | 66.2% | 0.8B untrained | 144 / 44 | real gain; about 4 of the 10 strict points are layout, not correctness |
 | 4B, untrained | 74.2% | 76.8% | | | reference for Part 2 |
@@ -190,6 +192,7 @@ Models by the Qwen team, runtime by Ollama, training framework by Apple MLX, dat
 
 - [eqvero](https://dev.to/eqvero), whose suggestion to test tied values found a gap in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 8).
 - [Abdullah Naseer](https://dev.to/userxnom), whose questions on which ruler should be the default, and whether the format share shrinks on a bigger model, are answered in [Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md).
+- [senanurcetin](https://dev.to/senanurcetin), who pointed out that the fixed-and-broken count is McNemar's test, and whose advice to put a no-signal baseline beside every headline number exposed a weakness in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 9).
 
 Found a mistake or have a better way? Open an issue or comment on the write-ups. Corrections are credited here.
 

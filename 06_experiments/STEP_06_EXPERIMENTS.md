@@ -68,6 +68,8 @@ Two accuracy numbers hide what happened. This script lines the two runs up quest
 
 ### The sign test, in plain words
 
+*This is also known as the exact form of **McNemar's test**, the standard way to compare two models on the same questions.*
+
 If two models were equally good, then each question whose outcome changed is like a coin flip: as likely to be a fix as a break. So fixes and breaks should come out roughly even.
 
 The script works out: **if it really were coin flips, how often would the split be at least this lopsided?** That number is called the **p-value**.
