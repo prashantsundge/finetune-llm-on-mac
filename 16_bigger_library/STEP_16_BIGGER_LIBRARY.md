@@ -8,7 +8,7 @@
 
 **Goal:** search 56,623 solved examples instead of 2,000 when choosing what to show the model, and see whether closer matches give better answers.
 
-**Result:** the best score of the project so far. The fine-tuned 4B model with three examples from the big library reaches **80.7%** (82.3% on the fair ruler), up from 78.0% for the fine-tuned model alone. The gain is real, and a check shows it does not come from near-copies of the test questions.
+**Result:** the best score of the project so far. The fine-tuned 4B model with three examples from the big library reaches **80.7%** on validation, up from 78.0% for the fine-tuned model alone, and **77.7% on the test set**, up from 75.2%. The gain is real on both, and a check shows it does not come from near-copies of the questions.
 
 | Configuration | Strict | Fair |
 |---|---|---|
@@ -110,14 +110,59 @@ The most useful examples turned out to be the clearly related ones (0.7 to 0.9):
 - **The untrained model with the big library (79.4%) now beats the fine-tuned model with no examples (78.0%).** With enough good examples to search, retrieval alone outperformed training.
 - **It suggests training on more data would help too.** If 56,000 examples are worth this much when searched, they probably hold lessons worth learning permanently. That is the next lever.
 
-## 7. Costs and limits
+## 7. Confirmed on the test set
+
+Every number above is a validation score, and by this point several choices had been made using validation. So the best configuration was run once on the 1,000 test questions, which it had never touched. The library builder had already removed every test question.
+
+```bash
+caffeinate -i python 15_few_shot/evaluate_few_shot.py --name biglib3_qlora4b_test \
+    --model mlx-community/Qwen3.5-4B-8bit --library 16_bigger_library/library.jsonl \
+    --adapter-path 07_bigger_model/final_adapter_big --data 03_dataset/data/test_eval.jsonl
+```
+
+### The whole project on the test set
+
+| Configuration | Strict | Fair |
+|---|---|---|
+| 0.8B, untrained | 55.3% | 61.2% |
+| 0.8B, fine-tuned | 63.2% | 65.3% |
+| 4B, untrained | 73.1% | 75.7% |
+| 4B, fine-tuned (end of Part 1) | 75.2% | 77.4% |
+| **4B, fine-tuned + 3 examples from the big library** | **77.7%** | **80.2%** |
+
+Against the fine-tuned model alone: 66 questions fixed, 41 broken, p = 0.02. **A real gain of 2.5 points, confirmed on unseen questions.**
+
+| Question type | Questions | Fine-tuned | + big library |
+|---|---|---|---|
+| Basic SQL | 541 | 87.2% | 87.4% |
+| Aggregation | 227 | 67.8% | 70.5% |
+| Single join | 140 | 67.1% | 72.1% |
+| Subqueries | 36 | 52.8% | 61.1% |
+| Window functions | 36 | 11.1% | 22.2% |
+
+The gain is on the harder question types. Basic SQL, already at 87%, did not move.
+
+### Validation predicted the gain, and overstated the level
+
+| | Validation | Test |
+|---|---|---|
+| Fine-tuned alone | 78.0% | 75.2% |
+| + big library | 80.7% | 77.7% |
+| **Gain** | **+2.7** | **+2.5** |
+
+The test scores are about 3 points lower than validation for both configurations. That is the same gap seen in Step 07, and it comes from choosing the fine-tuned checkpoint by its validation score. But the *gain* from the library is almost identical on both sets, which is the best evidence that it is a real effect and not a lucky fit to the validation questions.
+
+### The leak check, repeated on the test set
+
+115 test questions had a near-copy as their best example. Removing them and comparing on the other 885: 74.9% without examples, 77.3% with the big library, 59 fixed and 38 broken, p = 0.04. **The gain holds without the near-copies here too.**
+
+## 8. Costs and limits
 
 - **The library must be kept and searched at answer time.** 43 MB here; loading it takes a few seconds and each search a few hundredths of a second.
 - **Prompts are about three times longer**, as in Step 15.
 - **Word matching is still crude.** It finds the right subject, not necessarily the right kind of query. A meaning-based search (embeddings) might do better.
-- **Not yet confirmed on the test set.** All numbers here are validation numbers.
 
-## 8. Key concepts
+## 9. Key concepts
 
 | Term | Meaning |
 |---|---|
@@ -127,7 +172,7 @@ The most useful examples turned out to be the clearly related ones (0.7 to 0.9):
 | **Stratified analysis** | Splitting results into groups by some property and checking the effect in each group |
 | **Ablation** | Removing one part to see how much it was contributing. Here: removing the near-copy questions. |
 
-## 9. Lessons learned (append-only log)
+## 10. Lessons learned (append-only log)
 
 ### 2026-12-12: Check for the boring explanation before celebrating
 
@@ -148,6 +193,10 @@ Big library against small library gave p = 0.07 on one model and p = 0.11 on the
 ### 2026-12-12: Reusing code kept the library consistent
 
 The library was filtered with the same `keep()` function as the training data, imported from Step 03 instead of copied. Had the rule been retyped, a small difference could have crept in and nobody would have noticed.
+
+### 2026-12-12: The size of a gain travels better than the level of a score
+
+Validation said 80.7%; the test set said 77.7%. Validation said the library was worth +2.7; the test set said +2.5. The absolute level dropped, as expected after choosing by validation. The difference between two configurations held almost exactly. When reporting from validation data, differences are more trustworthy than levels.
 
 ---
 

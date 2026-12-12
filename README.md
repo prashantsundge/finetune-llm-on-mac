@@ -28,15 +28,16 @@ flowchart LR
 ```mermaid
 xychart-beta
     title "Accuracy on 1,000 unseen test questions (%)"
-    x-axis ["0.8B untrained", "0.8B fine-tuned", "4B untrained", "4B fine-tuned"]
+    x-axis ["0.8B untrained", "0.8B fine-tuned", "4B untrained", "4B fine-tuned", "4B + examples"]
     y-axis "Correct answers (%)" 0 --> 100
-    bar [55.3, 63.2, 73.1, 75.2]
+    bar [55.3, 63.2, 73.1, 75.2, 77.7]
 ```
 
 | | Small model (0.8B) | Bigger model (4B) |
 |---|---|---|
 | No training | 55.3% | 73.1% |
-| Fine-tuned on a MacBook | 63.2% | **75.2%** |
+| Fine-tuned on a MacBook | 63.2% | 75.2% |
+| Fine-tuned + similar examples in the prompt | | **77.7%** |
 
 Three things this repo will show you that most tutorials leave out:
 
@@ -85,22 +86,26 @@ Read the documents in this order. Every document has Previous and Next links at 
 
 ## Results
 
-Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing results.
+Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing results. **Strict** demands an exact match; **fair** also accepts right answers that carry extra columns.
 
-| Model | Training | Accuracy | SQL that fails to run |
+| Model | Setup | Strict | Fair |
 |---|---|---|---|
-| `Qwen3.5-0.8B` | none | 55.3% | 110 |
-| `Qwen3.5-0.8B` | LoRA fine-tune, 3.6 MB adapter | 63.2% | 84 |
-| `Qwen3.5-4B` | none | 73.1% | 29 |
-| `Qwen3.5-4B` | QLoRA fine-tune, 8.1 MB adapter | **75.2%** | 17 |
+| `Qwen3.5-0.8B` | no training | 55.3% | 61.2% |
+| `Qwen3.5-0.8B` | LoRA fine-tune, 3.6 MB adapter | 63.2% | 65.3% |
+| `Qwen3.5-4B` | no training | 73.1% | 75.7% |
+| `Qwen3.5-4B` | QLoRA fine-tune, 8.1 MB adapter (end of Part 1) | 75.2% | 77.4% |
+| `Qwen3.5-4B` | fine-tune + 3 similar solved examples in the prompt (Part 2) | **77.7%** | **80.2%** |
 
-**From 55.3% to 75.2% on a MacBook.** What each lever was worth:
+**From 55.3% to 77.7% on a MacBook.** What each lever was worth on the test set:
 
 - Fine-tuning the small model: **+7.9 points** ([Step 06](06_experiments/STEP_06_EXPERIMENTS.md))
 - A model five times bigger, no training: **+17.8 points** over the untrained small model ([Step 07](07_bigger_model/STEP_07_BIGGER_MODEL.md))
 - Fine-tuning the big model: **+2.1 points**
+- Showing it similar solved examples from a 56,623-example library: **+2.5 points** ([Step 16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md))
 
-The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, two of the experiments changed nothing, and the final test score came in below the validation score. Results are reported as measured.
+Things that were tried and did **not** help: more adapter layers, longer training, letting the model "think" first, and asking five times and voting. Each is written up with its numbers.
+
+The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, and readers found weaknesses in the scoring code after it was published. Results are reported as measured.
 
 ## The steps
 
@@ -160,7 +165,7 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 | 4B, untrained + 3 retrieved examples | 77.8% | 80.0% | 4B untrained | 60 / 24 | real gain; equals the fine-tuned model with no training |
 | 4B, fine-tuned + 3 retrieved examples | 78.8% | 81.0% | 4B fine-tuned | 46 / 38 | no reliable difference |
 | 4B, untrained + 3 examples from a 56,623 library | 79.4% | 80.9% | 4B untrained | 81 / 29 | real gain; beats the fine-tuned model with no examples |
-| **4B, fine-tuned + 3 examples from a 56,623 library** | **80.7%** | **82.3%** | 4B fine-tuned | 64 / 37 | **real gain; best so far.** Not from near-copies: the gain holds with them removed |
+| **4B, fine-tuned + 3 examples from a 56,623 library** | **80.7%** | **82.3%** | 4B fine-tuned | 64 / 37 | **real gain; best so far.** Not from near-copies: the gain holds with them removed. Confirmed on the test set: 77.7% strict, 80.2% fair |
 
 ## Quick start
 

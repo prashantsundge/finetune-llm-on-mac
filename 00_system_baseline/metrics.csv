@@ -5608,3 +5608,4 @@ time,label,cpu_percent,ram_used_gb,ram_total_gb,swap_used_gb,gpu_util_percent,gp
 2026-12-12T18:59:04,qlora_4b_training,1.4,16.86,36.0,0.0,16,0.82,1659.78,9.53
 2026-12-12T18:59:09,qlora_4b_training,1.9,16.83,36.0,0.0,22,0.22,1659.78,9.53
 2026-12-12T18:59:15,qlora_4b_training,1.7,16.79,36.0,0.0,16,0.74,1659.78,9.53
+2026-12-12T18:59:20,qlora_4b_training,5.2,16.88,36.0,0.0,16,0.69,1659.78,9.53
