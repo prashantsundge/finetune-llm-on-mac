@@ -5,4 +5,4 @@
 07_bigger_model/adapters_*/0*_adapters.safetensors
 07_bigger_model/ckpt_*/
 model_Chats_output/
-__pycache__/
+__pycache__/test.txt

@@ -2,7 +2,7 @@
 
 # Step 11: An even bigger model
 
-> **Reading order:** document 13 of 16. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 13 of 17. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 1.** In Part 1, moving from a 0.8B model to a 4B model was worth far more than any fine-tuning. This step asks the obvious next question.
 

@@ -80,6 +80,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 14. [Step 12: A fairer ruler](12_fair_scoring/STEP_12_FAIR_SCORING.md)
 15. [Step 13: Let the model think first](13_thinking/STEP_13_THINKING.md)
 16. [Step 14: Several attempts, then vote](14_vote/STEP_14_VOTING.md)
+17. [Step 15: Show the model similar solved examples](15_few_shot/STEP_15_FEW_SHOT.md)
 
 ## Results
 
@@ -133,7 +134,7 @@ For readers who have finished Part 1. One lever per step, each measured the same
 | [12](12_fair_scoring/STEP_12_FAIR_SCORING.md) | A fairer ruler: scoring that accepts right answers with extra columns | No | Done |
 | [13](13_thinking/STEP_13_THINKING.md) | Let the model think before answering | No | Done: no gain, 5 times slower, dropped |
 | [14](14_vote/STEP_14_VOTING.md) | Several attempts, then vote | No | Done: no gain in accuracy, but a working confidence signal |
-| 15 | Show similar solved examples in the prompt | No | Planned |
+| [15](15_few_shot/STEP_15_FEW_SHOT.md) | Show similar solved examples in the prompt | No | Done: +3.6 for the untrained model, matching the fine-tune; nothing extra on top of fine-tuning |
 | 16 | Check and retry: run the SQL, feed errors back | No | Planned (Step 10 predicts a small gain) |
 | 17 | More and better-targeted training data | Yes | Planned |
 | 18 | A realistic benchmark (BIRD) | No | Planned |
@@ -154,6 +155,8 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 | 9B, untrained | 76.9% | 79.3% | 4B fine-tuned | 43 / 54 | no difference |
 | 4B, untrained, thinking on (300 questions) | 71.7% | 77.3% | same model, thinking off: 74.7% strict, 77.7% fair | 11 / 20 | no gain in correctness; about 5 times slower; dropped |
 | 4B, fine-tuned, 5 attempts then vote | 77.7% | 80.3% | same model, one attempt: 78.0% strict, 80.3% fair | 9 / 12 | no gain; 5 times the cost. When all 5 attempts agree (68% of questions) the answer is right 88.7% of the time |
+| 4B, untrained + 3 retrieved examples | 77.8% | 80.0% | 4B untrained | 60 / 24 | real gain; equals the fine-tuned model with no training |
+| 4B, fine-tuned + 3 retrieved examples | 78.8% | 81.0% | 4B fine-tuned | 46 / 38 | no reliable difference |
 
 ## Quick start
 

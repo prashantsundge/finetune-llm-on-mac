@@ -1,8 +1,8 @@
-[← Previous: Step 13: Let the model think first](../13_thinking/STEP_13_THINKING.md) | [Home](../README.md) | Next: Step 15 (coming soon)
+[← Previous: Step 13: Let the model think first](../13_thinking/STEP_13_THINKING.md) | [Home](../README.md) | [Next: Step 15: Show the model similar solved examples →](../15_few_shot/STEP_15_FEW_SHOT.md)
 
 # Step 14: Several attempts, then vote
 
-> **Reading order:** document 16 of 16. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 16 of 17. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 4.**
 
@@ -175,4 +175,4 @@ If the best of five attempts were always chosen, the score would be 83.7%. Any c
 
 ---
 
-[← Previous: Step 13: Let the model think first](../13_thinking/STEP_13_THINKING.md) | [Home](../README.md) | Next: Step 15 (coming soon)
+[← Previous: Step 13: Let the model think first](../13_thinking/STEP_13_THINKING.md) | [Home](../README.md) | [Next: Step 15: Show the model similar solved examples →](../15_few_shot/STEP_15_FEW_SHOT.md)

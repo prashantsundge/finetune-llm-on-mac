@@ -2,7 +2,7 @@
 
 # Step 02: Build your own model with a Modelfile
 
-> **Reading order:** document 5 of 16. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 5 of 17. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** package a base model with your own system prompt and settings under a new name, then measure what that changes. No training happens in this step.
 

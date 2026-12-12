@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 16.
+> **Reading order:** document 2 of 17.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -226,6 +226,20 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Coverage** | The share of questions that get an answer when the system is allowed to decline. | How many exam questions were attempted. |
 | **Systematic vs random error** | A systematic error is the same mistake every time. A random error varies from one attempt to the next. Voting only helps with random errors. | Believing 7 × 8 is 54 (systematic) vs a slip of the pen (random). |
 | **Upper bound (oracle)** | The best score a method could reach if everything went perfectly. A ceiling to compare against, not something you can achieve. | The mark you would get if you always chose your best draft. |
+
+## 13. Examples in the prompt (added in Step 15)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Zero-shot** | Asking the model with no examples. | A closed-book exam. |
+| **Few-shot prompting** | Putting a few solved examples in the prompt before the real question. "Shot" means "example". | An open-book exam with worked examples. |
+| **In-context learning** | A model picking up a pattern from examples in its prompt, without any training. The weights do not change. | Copying the method from the example on the board. |
+| **Retrieval** | Searching a collection to find the items most relevant to a question. | Looking up the right page in a textbook. |
+| **Dynamic few-shot** | Choosing different examples for each question, the ones most like it, instead of always using the same ones. | A tutor picking examples that match today's problem. |
+| **TF-IDF** | A way of scoring how alike two texts are by their shared words, where rare words count for more than common ones. | Two people both saying "the" means nothing; both saying "retinopathy" means a lot. |
+| **Cosine similarity** | A number from 0 to 1 saying how alike two weighted word lists are. | A match score. |
+| **Embeddings** | Turning text into lists of numbers that capture meaning, so that words with similar meanings come out close together even when they are spelled differently. | Placing every sentence on a map where similar ideas sit near each other. |
+| **RAG (retrieval-augmented generation)** | The general idea of fetching relevant material and giving it to the model along with the question. Dynamic few-shot is one form of it. | Letting the model consult its notes before answering. |
 
 ## How the pieces fit together
 
