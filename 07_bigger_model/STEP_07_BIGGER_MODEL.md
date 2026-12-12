@@ -2,7 +2,7 @@
 
 # Step 07: A bigger model
 
-> **Reading order:** document 10 of 17. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 10 of 18. Start at the [Home page](../README.md) if you arrived here first.
 
 **Goal:** find out how much a model five times bigger helps, first with no training at all, then with the fine-tuning recipe learned in Step 06.
 

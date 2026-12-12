@@ -81,6 +81,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 15. [Step 13: Let the model think first](13_thinking/STEP_13_THINKING.md)
 16. [Step 14: Several attempts, then vote](14_vote/STEP_14_VOTING.md)
 17. [Step 15: Show the model similar solved examples](15_few_shot/STEP_15_FEW_SHOT.md)
+18. [Step 16: A bigger library of examples](16_bigger_library/STEP_16_BIGGER_LIBRARY.md)
 
 ## Results
 
@@ -135,9 +136,10 @@ For readers who have finished Part 1. One lever per step, each measured the same
 | [13](13_thinking/STEP_13_THINKING.md) | Let the model think before answering | No | Done: no gain, 5 times slower, dropped |
 | [14](14_vote/STEP_14_VOTING.md) | Several attempts, then vote | No | Done: no gain in accuracy, but a working confidence signal |
 | [15](15_few_shot/STEP_15_FEW_SHOT.md) | Show similar solved examples in the prompt | No | Done: +3.6 for the untrained model, matching the fine-tune; nothing extra on top of fine-tuning |
-| 16 | Check and retry: run the SQL, feed errors back | No | Planned (Step 10 predicts a small gain) |
-| 17 | More and better-targeted training data | Yes | Planned |
+| [16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | A bigger library of examples to search (2,000 → 56,623) | No | Done: best result so far, 80.7% |
+| 17 | Train on more data | Yes | Planned |
 | 18 | A realistic benchmark (BIRD) | No | Planned |
+| | Check and retry: run the SQL, feed errors back | No | Not planned: Step 10 showed at most about 1 point to gain |
 
 #### Part 2 scoreboard
 
@@ -157,6 +159,8 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 | 4B, fine-tuned, 5 attempts then vote | 77.7% | 80.3% | same model, one attempt: 78.0% strict, 80.3% fair | 9 / 12 | no gain; 5 times the cost. When all 5 attempts agree (68% of questions) the answer is right 88.7% of the time |
 | 4B, untrained + 3 retrieved examples | 77.8% | 80.0% | 4B untrained | 60 / 24 | real gain; equals the fine-tuned model with no training |
 | 4B, fine-tuned + 3 retrieved examples | 78.8% | 81.0% | 4B fine-tuned | 46 / 38 | no reliable difference |
+| 4B, untrained + 3 examples from a 56,623 library | 79.4% | 80.9% | 4B untrained | 81 / 29 | real gain; beats the fine-tuned model with no examples |
+| **4B, fine-tuned + 3 examples from a 56,623 library** | **80.7%** | **82.3%** | 4B fine-tuned | 64 / 37 | **real gain; best so far.** Not from near-copies: the gain holds with them removed |
 
 ## Quick start
 

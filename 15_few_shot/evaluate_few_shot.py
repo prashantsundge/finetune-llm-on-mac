@@ -9,7 +9,6 @@ from pathlib import Path
 
 from mlx_lm import generate, load
 
-TRAIN = Path("03_dataset/data/train.jsonl")
 OUT = Path("05_lora_finetune/results")
 
 SYSTEM = (
@@ -23,7 +22,7 @@ def words(text):
 
 
 class Retriever:
-    """Finds the training questions most similar to a new question (TF-IDF cosine similarity)."""
+    """Finds the solved questions most similar to a new question (TF-IDF cosine similarity)."""
 
     def __init__(self, examples):
         self.examples = examples
@@ -39,14 +38,15 @@ class Retriever:
         return {w: v / length for w, v in vec.items()}
 
     def top(self, question, k):
+        """Return the k best matches as (similarity score, example) pairs, best first."""
         q = self._weigh(Counter(words(question)))
         scored = [(sum(q[w] * vec.get(w, 0.0) for w in q), i) for i, vec in enumerate(self.vectors)]
-        return [self.examples[i] for _, i in sorted(scored, reverse=True)[:k]]
+        return [(score, self.examples[i]) for score, i in sorted(scored, reverse=True)[:k]]
 
 
-def load_training_examples():
+def load_training_examples(path):
     examples = []
-    for line in TRAIN.open():
+    for line in Path(path).open():
         messages = json.loads(line)["messages"]
         user, sql = messages[1]["content"], messages[2]["content"]
         examples.append({"question": user.split("\n\nQuestion: ")[-1], "user": user, "sql": sql})
@@ -85,11 +85,14 @@ def main():
     p.add_argument("--adapter-path", default=None)
     p.add_argument("--name", required=True)
     p.add_argument("--data", default="03_dataset/data/valid_eval.jsonl")
+    p.add_argument("--library", default="03_dataset/data/train.jsonl", help="file of solved examples to search")
     p.add_argument("--shots", type=int, default=3, help="how many worked examples to show")
     p.add_argument("--limit", type=int, default=0)
     args = p.parse_args()
 
-    retriever = Retriever(load_training_examples())
+    print(f"Loading examples from {args.library} ...")
+    retriever = Retriever(load_training_examples(args.library))
+    print(f"{len(retriever.examples):,} examples in the library")
     model, tokenizer = load(args.model, adapter_path=args.adapter_path)
 
     rows = [json.loads(line) for line in Path(args.data).open()]
@@ -101,7 +104,8 @@ def main():
     start = time.time()
 
     for i, row in enumerate(rows, 1):
-        shots = retriever.top(row["question"], args.shots)
+        found = retriever.top(row["question"], args.shots)
+        shots = [example for _, example in found]
         prompt = build_prompt(tokenizer, row, shots)
         predicted = clean_sql(generate(model, tokenizer, prompt=prompt, max_tokens=300, verbose=False))
 
@@ -117,8 +121,13 @@ def main():
         by_complexity[row["complexity"]][1] += 1
         if status == "correct":
             by_complexity[row["complexity"]][0] += 1
-        results.append({**row, "predicted": predicted, "status": status,
-                        "shots": [s["question"] for s in shots]})
+        results.append({
+            **row,
+            "predicted": predicted,
+            "status": status,
+            "shots": [s["question"] for s in shots],
+            "best_similarity": round(found[0][0], 3) if found else 0.0,
+        })
         if i % 50 == 0:
             print(f"[{i}/{len(rows)}]")
 
@@ -129,6 +138,8 @@ def main():
         "name": args.name,
         "model": args.model,
         "adapter": args.adapter_path,
+        "library": args.library,
+        "library_size": len(retriever.examples),
         "shots": args.shots,
         "questions": total,
         "correct": correct,

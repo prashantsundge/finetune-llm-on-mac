@@ -1,8 +1,8 @@
-[← Previous: Step 14: Several attempts, then vote](../14_vote/STEP_14_VOTING.md) | [Home](../README.md) | Next: Step 16 (coming soon)
+[← Previous: Step 14: Several attempts, then vote](../14_vote/STEP_14_VOTING.md) | [Home](../README.md) | [Next: Step 16: A bigger library of examples →](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md)
 
 # Step 15: Show the model similar solved examples
 
-> **Reading order:** document 17 of 17. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 17 of 18. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 5.** The first lever that changes what the model *knows* when it answers.
 
@@ -172,4 +172,4 @@ It was predicted that examples would help the untrained model and not the fine-t
 
 ---
 
-[← Previous: Step 14: Several attempts, then vote](../14_vote/STEP_14_VOTING.md) | [Home](../README.md) | Next: Step 16 (coming soon)
+[← Previous: Step 14: Several attempts, then vote](../14_vote/STEP_14_VOTING.md) | [Home](../README.md) | [Next: Step 16: A bigger library of examples →](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md)

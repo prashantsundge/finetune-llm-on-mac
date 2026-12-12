@@ -2,7 +2,7 @@
 
 # Step 14: Several attempts, then vote
 
-> **Reading order:** document 16 of 17. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 16 of 18. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 4.**
 

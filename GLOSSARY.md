@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 17.
+> **Reading order:** document 2 of 18.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -240,6 +240,10 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Cosine similarity** | A number from 0 to 1 saying how alike two weighted word lists are. | A match score. |
 | **Embeddings** | Turning text into lists of numbers that capture meaning, so that words with similar meanings come out close together even when they are spelled differently. | Placing every sentence on a map where similar ideas sit near each other. |
 | **RAG (retrieval-augmented generation)** | The general idea of fetching relevant material and giving it to the model along with the question. Dynamic few-shot is one form of it. | Letting the model consult its notes before answering. |
+| **Example library (knowledge base)** | The collection of solved examples that gets searched. A bigger one gives closer matches. | A bookshelf versus a whole library. |
+| **Near-duplicate** | Two items that are almost the same, differing by a word or a punctuation mark. | The same exam question with a comma moved. |
+| **Data contamination** | Test questions, or close copies of them, reaching the model through its training data or its prompt. It makes scores look better than they are. | Finding tomorrow's exam paper in your revision notes. |
+| **Ablation** | Removing one part of a system to see how much it was contributing. | Taking one ingredient out of a recipe to see if anyone notices. |
 
 ## How the pieces fit together
 

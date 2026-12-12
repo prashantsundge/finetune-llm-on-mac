@@ -6,3 +6,7 @@
 07_bigger_model/ckpt_*/
 model_Chats_output/
 __pycache__/test.txt
+16_bigger_library/library.jsonl
+__pycache__/
+test.txt
+16_bigger_library/library.jsonl
