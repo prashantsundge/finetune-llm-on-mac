@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 20.
+> **Reading order:** document 2 of 21.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -266,6 +266,21 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Statistical tie** | Two scores whose gap is small enough to be luck. Neither can be called better. | Two runners finishing so close that the stopwatch cannot separate them. |
 | **Cost-based choice** | Choosing between equally accurate options by memory, speed and effort. | Two routes that take the same time: pick the cheaper one. |
 | **Training-free pipeline** | A system built from a downloaded model, a library and a search, with no fine-tuning. | Cooking from ready ingredients and a recipe book, with no cooking class. |
+
+## 16. Searching by meaning (added in Step 19)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Embedding model** | A small model that reads a sentence and outputs a list of numbers standing for its meaning. It does not write text. | A machine that pins each sentence onto a map. |
+| **Vector** | A list of numbers. An embedding is a vector. | The map coordinates of a pin. |
+| **Dimensions** | How many numbers are in the vector (384 in Step 19). | A map with 384 directions in place of two. |
+| **Dot product** | Multiplying two vectors number by number and adding up. For vectors scaled to length 1 it equals the cosine similarity. | A quick way to measure how far apart two pins are. |
+| **Lexical search** | Search that matches the words themselves. TF-IDF is one kind. | Finding a book by words in its title. |
+| **Semantic search (vector search)** | Search that matches meaning, by finding the nearest vectors. | Finding a book by what it is about. |
+| **Hybrid search** | Combining lexical and semantic search scores. | Asking two librarians and merging their lists. |
+| **Vector cache (index)** | The saved vectors for a whole library, computed once and reused. | Pinning the whole library on the map ahead of time. |
+| **Padding and attention mask** | Padding fills short sentences so a batch lines up; the mask tells the model which parts are filler. | Blank squares on a form, marked "leave empty". |
+| **Null result** | An experiment where the change made no measurable difference. | Changing your running shoes and finishing in the same time. |
 
 ## How the pieces fit together
 

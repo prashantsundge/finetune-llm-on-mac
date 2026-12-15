@@ -2,7 +2,7 @@
 
 # Step 16: A bigger library of examples
 
-> **Reading order:** document 18 of 20. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 18 of 21. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 6.**
 

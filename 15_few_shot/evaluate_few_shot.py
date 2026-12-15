@@ -6,6 +6,7 @@ import sqlite3
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
 
 from mlx_lm import generate, load
 
@@ -88,10 +89,18 @@ def main():
     p.add_argument("--library", default="03_dataset/data/train.jsonl", help="file of solved examples to search")
     p.add_argument("--shots", type=int, default=3, help="how many worked examples to show")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--retriever", default="tfidf", choices=["tfidf", "embed"], help="how to search the library")
     args = p.parse_args()
 
     print(f"Loading examples from {args.library} ...")
-    retriever = Retriever(load_training_examples(args.library))
+    # retriever = Retriever(load_training_examples(args.library))
+    examples = load_training_examples(args.library)
+    if args.retriever == "embed":
+        sys.path.insert(0, "19_embedding_search")
+        from embed_retriever import EmbeddingRetriever
+        retriever = EmbeddingRetriever(examples, "19_embedding_search/library_embeddings.npy")
+    else:
+        retriever = Retriever(examples)
     print(f"{len(retriever.examples):,} examples in the library")
     model, tokenizer = load(args.model, adapter_path=args.adapter_path)
 
@@ -140,6 +149,7 @@ def main():
         "adapter": args.adapter_path,
         "library": args.library,
         "library_size": len(retriever.examples),
+        "retriever": args.retriever,
         "shots": args.shots,
         "questions": total,
         "correct": correct,

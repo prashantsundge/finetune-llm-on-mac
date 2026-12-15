@@ -1,0 +1,341 @@
+{
+  "summary": {
+    "name": "embed_smoke",
+    "model": "mlx-community/Qwen3.5-4B-8bit",
+    "adapter": "07_bigger_model/final_adapter_big",
+    "library": "16_bigger_library/library.jsonl",
+    "library_size": 56623,
+    "retriever": "embed",
+    "shots": 3,
+    "questions": 20,
+    "correct": 14,
+    "accuracy_percent": 70.0,
+    "invalid_sql": 0,
+    "wrong_result": 6,
+    "seconds": 11.4,
+    "by_complexity": {
+      "window functions": {
+        "correct": 0,
+        "total": 2
+      },
+      "single join": {
+        "correct": 3,
+        "total": 4
+      },
+      "basic SQL": {
+        "correct": 11,
+        "total": 11
+      },
+      "aggregation": {
+        "correct": 0,
+        "total": 2
+      },
+      "multiple_joins": {
+        "correct": 0,
+        "total": 1
+      }
+    }
+  },
+  "results": [
+    {
+      "id": 78936,
+      "context": "CREATE TABLE customer_complaints (complaint_id INT, carrier VARCHAR(50)); INSERT INTO customer_complaints (complaint_id, carrier) VALUES (1, 'Verizon'), (2, 'AT&T'), (3, 'Verizon'), (4, 'T-Mobile'); CREATE VIEW complaint_count_view AS SELECT carrier, COUNT(*) as complaint_count FROM customer_complaints GROUP BY carrier;",
+      "question": "What is the distribution of customer complaints by mobile carrier?",
+      "sql": "SELECT carrier, complaint_count, complaint_count/SUM(complaint_count) OVER (PARTITION BY carrier) as complaint_percentage FROM complaint_count_view;",
+      "complexity": "window functions",
+      "predicted": "SELECT carrier, complaint_count FROM complaint_count_view;",
+      "status": "wrong_result",
+      "shots": [
+        "What is the total number of customer complaints for a specific mobile carrier?",
+        "What is the percentage of mobile and broadband subscribers who have made a complaint in the last 6 months?",
+        "What is the distribution of customer complaints by issue type and region?"
+      ],
+      "best_similarity": 0.908
+    },
+    {
+      "id": 20150,
+      "context": "CREATE TABLE Companies (id INT, name TEXT, exit_strategy TEXT); INSERT INTO Companies (id, name, exit_strategy) VALUES (1, 'Nova Startup', 'IPO'); INSERT INTO Companies (id, name, exit_strategy) VALUES (2, 'Phoenix Inc', 'Acquisition'); CREATE TABLE Investors (id INT, name TEXT); INSERT INTO Investors (id, name) VALUES (1, 'Venture Capital 5'); INSERT INTO Investors (id, name) VALUES (2, 'Angel Investor 5');",
+      "question": "What are the names of investors who have invested in companies with an IPO exit strategy?",
+      "sql": "SELECT Investors.name FROM Companies INNER JOIN Investors ON TRUE WHERE Companies.exit_strategy = 'IPO';",
+      "complexity": "single join",
+      "predicted": "SELECT Investors.name FROM Companies INNER JOIN Investors ON TRUE WHERE Companies.exit_strategy = 'IPO';",
+      "status": "correct",
+      "shots": [
+        "What are the names of investors who have invested in companies with an M&A exit strategy?",
+        "List companies that have had successful exit strategies in the form of IPOs or acquisitions?",
+        "List all companies that have had an exit strategy through an IPO"
+      ],
+      "best_similarity": 0.84
+    },
+    {
+      "id": 37878,
+      "context": "CREATE TABLE cargo_fleet (id INT, ship_name VARCHAR(50), type VARCHAR(50), capacity INT); CREATE TABLE port_operations (id INT, cargo_ship_id INT, port VARCHAR(50), operation_type VARCHAR(50), container_count INT); INSERT INTO cargo_fleet (id, ship_name, type, capacity) VALUES (1, 'Aquamarine', 'Container', 5000), (2, 'Bluewhale', 'Bulk', 8000), (3, 'Starfish', 'Tanker', 3000); INSERT INTO port_operations (id, cargo_ship_id, port, operation_type, container_count) VALUES (1, 1, 'LA', 'Load', 200), (2, 1, 'LA', 'Unload', 150), (3, 2, 'NY', 'Load', 300), (4, 2, 'NY', 'Unload', 250), (5, 3, 'MIA', 'Load', 100), (6, 3, 'MIA', 'Unload', 200);",
+      "question": "What is the number of containers loaded and unloaded for each cargo ship in the 'cargo_fleet' table?",
+      "sql": "SELECT cargo_fleet.ship_name, SUM(CASE WHEN port_operations.operation_type = 'Load' THEN port_operations.container_count ELSE 0 END) AS loaded_containers, SUM(CASE WHEN port_operations.operation_type = 'Unload' THEN port_operations.container_count ELSE 0 END) AS unloaded_containers FROM cargo_fleet INNER JOIN port_operations ON cargo_fleet.id = port_operations.cargo_ship_id GROUP BY cargo_fleet.ship_name;",
+      "complexity": "single join",
+      "predicted": "SELECT c.ship_name, SUM(po.container_count) as total_containers FROM cargo_fleet c JOIN port_operations po ON c.id = po.cargo_ship_id GROUP BY c.id, c.ship_name;",
+      "status": "wrong_result",
+      "shots": [
+        "What is the average capacity of container ships in the 'cargo_fleet' table?",
+        "How many containers of each type are there in the 'CONTAINER_FLEET' table?",
+        "What is the total capacity of containers for all vessels in the fleet_management table?"
+      ],
+      "best_similarity": 0.851
+    },
+    {
+      "id": 39697,
+      "context": "CREATE TABLE department (id INT, name VARCHAR(255), manager_id INT, manager_name VARCHAR(255), location VARCHAR(255)); INSERT INTO department (id, name, manager_id, manager_name, location) VALUES (1, 'textiles', 101, 'Eva', 'New York'); INSERT INTO department (id, name, manager_id, manager_name, location) VALUES (2, 'metallurgy', 102, 'Frank', 'Chicago'); CREATE TABLE employee (id INT, name VARCHAR(255), department_id INT, salary DECIMAL(10,2)); INSERT INTO employee (id, name, department_id, salary) VALUES (1001, 'Alice', 1, 50000.00); INSERT INTO employee (id, name, department_id, salary) VALUES (1002, 'Bob', 1, 55000.00); INSERT INTO employee (id, name, department_id, salary) VALUES (1003, 'Charlie', 2, 60000.00);",
+      "question": "What is the name of the manager for the 'metallurgy' department?",
+      "sql": "SELECT manager_name FROM department WHERE name = 'metallurgy';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT manager_name FROM department WHERE name = 'metallurgy';",
+      "status": "correct",
+      "shots": [
+        "List all workers in the 'metallurgy' department along with their salaries.",
+        "Who is the worker with the highest salary in the 'metalwork' department?",
+        "Who are the 'junior' workers in the 'metal' department of factory 2?"
+      ],
+      "best_similarity": 0.744
+    },
+    {
+      "id": 43903,
+      "context": "CREATE TABLE budget (service varchar(20), state varchar(20), year int, budget int); INSERT INTO budget (service, state, year, budget) VALUES ('Education', 'California', 2022, 50000000), ('Healthcare', 'California', 2022, 70000000);",
+      "question": "What is the total budget allocated for education and healthcare services in the state of California in 2022?",
+      "sql": "SELECT SUM(budget) FROM budget WHERE service IN ('Education', 'Healthcare') AND state = 'California' AND year = 2022;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(budget) FROM budget WHERE state = 'California' AND year = 2022 AND (service = 'Education' OR service = 'Healthcare');",
+      "status": "correct",
+      "shots": [
+        "What is the total budget allocated for education and healthcare services in the state of California for the year 2022?",
+        "What is the total budget allocated for education and healthcare services in the state of 'California'?",
+        "What is the total budget allocated for healthcare in the state of California in the year 2022?"
+      ],
+      "best_similarity": 0.993
+    },
+    {
+      "id": 57302,
+      "context": "CREATE TABLE hotel_virtual_tours (hotel TEXT, region TEXT, has_virtual_tour BOOLEAN); INSERT INTO hotel_virtual_tours (hotel, region, has_virtual_tour) VALUES ('Hotel Mumbai', 'Asia', true), ('Hotel Tokyo', 'Asia', false), ('Hotel Bangkok', 'Asia', true), ('Hotel Seoul', 'Asia', false), ('Hotel Jakarta', 'Asia', true);",
+      "question": "What is the number of hotels in 'Asia' that offer virtual tours?",
+      "sql": "SELECT COUNT(*) FROM hotel_virtual_tours WHERE region = 'Asia' AND has_virtual_tour = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT COUNT(*) FROM hotel_virtual_tours WHERE region = 'Asia' AND has_virtual_tour = true;",
+      "status": "correct",
+      "shots": [
+        "What is the number of users who have engaged with virtual tours for hotels in Asia?",
+        "What is the total number of virtual tours in 'Asia' and 'Europe'?",
+        "What is the average number of virtual tours taken per user in 'Asia'?"
+      ],
+      "best_similarity": 0.906
+    },
+    {
+      "id": 85423,
+      "context": "CREATE TABLE mine_stats (country VARCHAR(20), mineral VARCHAR(20), quantity INT); INSERT INTO mine_stats (country, mineral, quantity) VALUES ('USA', 'gold', 500), ('USA', 'silver', 2000), ('Canada', 'gold', 800), ('Canada', 'silver', 1500);",
+      "question": "What are the total quantities of gold and silver mined in the USA and Canada?",
+      "sql": "SELECT country, SUM(quantity) FROM mine_stats WHERE mineral IN ('gold', 'silver') GROUP BY country;",
+      "complexity": "aggregation",
+      "predicted": "SELECT country, mineral, SUM(quantity) FROM mine_stats GROUP BY country, mineral;",
+      "status": "wrong_result",
+      "shots": [
+        "What is the total amount of gold and silver mined?",
+        "What are the total quantities of gold and silver mined by each mine?",
+        "What is the total quantity of gold mined in Canada by year?"
+      ],
+      "best_similarity": 0.919
+    },
+    {
+      "id": 17327,
+      "context": "CREATE TABLE species (id INT, name VARCHAR(255), ocean VARCHAR(255)); INSERT INTO species (id, name, ocean) VALUES (1, 'Whale Shark', 'Indian'), (2, 'Whale Shark', 'Atlantic'), (3, 'Dugong', 'Indian'), (4, 'Dugong', 'Pacific'), (5, 'Sea Otter', 'Pacific'), (6, 'Blue Whale', 'Atlantic');",
+      "question": "Which marine species are endemic to the Indian Ocean?",
+      "sql": "SELECT name FROM species WHERE ocean = 'Indian';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT DISTINCT name FROM species WHERE ocean = 'Indian';",
+      "status": "correct",
+      "shots": [
+        "List all marine species that are found in the Indian Ocean?",
+        "How many marine species are present in the Indian Ocean?",
+        "Which marine species have been observed in the Indian Ocean?"
+      ],
+      "best_similarity": 0.918
+    },
+    {
+      "id": 13868,
+      "context": "CREATE TABLE startups (id INT PRIMARY KEY, name VARCHAR(255), exit_type VARCHAR(255)); CREATE TABLE founders (startup_id INT PRIMARY KEY, founder_id INT, name VARCHAR(255));",
+      "question": "What is the number of unique founders who have founded startups that have exited via an IPO?",
+      "sql": "SELECT COUNT(DISTINCT founders.founder_id) FROM startups JOIN founders ON startups.id = founders.startup_id WHERE startups.exit_type = 'IPO';",
+      "complexity": "single join",
+      "predicted": "SELECT COUNT(DISTINCT f.founder_id) FROM founders f JOIN startups s ON f.startup_id = s.id WHERE s.exit_type = 'IPO';",
+      "status": "correct",
+      "shots": [
+        "What is the count of startups by industry with at least one underrepresented founder?",
+        "Identify the number of unique founders who have founded companies that have had at least two investment rounds.",
+        "Identify the number of unique founders who have founded companies that have had at least one investment round."
+      ],
+      "best_similarity": 0.799
+    },
+    {
+      "id": 59895,
+      "context": "CREATE TABLE Players (Id INT, Name VARCHAR(100), Country VARCHAR(50), Game VARCHAR(50)); INSERT INTO Players VALUES (1, 'Player1', 'USA', 'GameA'), (2, 'Player2', 'Canada', 'GameB'), (3, 'Player3', 'USA', 'GameC'), (4, 'Player4', 'Mexico', 'GameA'), (5, 'Player5', 'Canada', 'GameB'), (6, 'Player6', 'USA', 'GameD'), (7, 'Player7', 'Brazil', 'GameA'); CREATE TABLE Games (Id INT, Name VARCHAR(100), Genre VARCHAR(50)); INSERT INTO Games VALUES (1, 'GameA', 'Action'), (2, 'GameB', 'RPG'), (3, 'GameC', 'Action'), (4, 'GameD', 'RPG');",
+      "question": "How many players are there in each country playing 'RPG' games?",
+      "sql": "SELECT p.Country, COUNT(*) AS Players_Count FROM Players p JOIN Games g ON p.Game = g.Name WHERE g.Genre = 'RPG' GROUP BY p.Country;",
+      "complexity": "single join",
+      "predicted": "SELECT Country, COUNT(*) AS Players_Count FROM Players WHERE Game IN (SELECT Name FROM Games WHERE Genre = 'RPG') GROUP BY Country;",
+      "status": "correct",
+      "shots": [
+        "How many players are there in each country playing 'Simulation' games?",
+        "How many players are there from each country, and what is the maximum number of games played by a player from a single country?",
+        "Which countries have the most players who prefer RPG games?"
+      ],
+      "best_similarity": 0.856
+    },
+    {
+      "id": 37671,
+      "context": "CREATE TABLE faculty_publications (id INT, name VARCHAR(50), field VARCHAR(50), num_papers INT); INSERT INTO faculty_publications (id, name, field, num_papers) VALUES (1, 'Charlie', 'Statistics', 6), (2, 'David', 'Statistics', 3), (3, 'Eve', 'Physics', 7);",
+      "question": "Find the faculty members who have published more than 5 academic papers in the 'Statistics' field.",
+      "sql": "SELECT * FROM (SELECT name, field, num_papers, ROW_NUMBER() OVER (PARTITION BY field ORDER BY num_papers DESC) AS rank FROM faculty_publications) AS ranked_publications WHERE field = 'Statistics' AND rank <= 5;",
+      "complexity": "window functions",
+      "predicted": "SELECT name FROM faculty_publications WHERE field = 'Statistics' AND num_papers > 5;",
+      "status": "wrong_result",
+      "shots": [
+        "What are the names of faculty members who have published more than 5 papers?",
+        "Who are the top 5 faculty members by number of academic papers published in the 'mathematics' department?",
+        "Identify faculty members who are female and have published more than 10 papers."
+      ],
+      "best_similarity": 0.792
+    },
+    {
+      "id": 53464,
+      "context": "CREATE TABLE marine_species_salinity (species_name VARCHAR(255), ocean VARCHAR(255), salinity FLOAT); INSERT INTO marine_species_salinity (species_name, ocean, salinity) VALUES ('Bluefin Tuna', 'Atlantic Ocean', 35.0), ('Leatherback Turtle', 'Atlantic Ocean', 34.5), ('Angelfish', 'Atlantic Ocean', 36.0);",
+      "question": "What is the average salinity level for marine species in the Atlantic Ocean?",
+      "sql": "SELECT AVG(salinity) FROM marine_species_salinity WHERE ocean = 'Atlantic Ocean';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(salinity) FROM marine_species_salinity WHERE ocean = 'Atlantic Ocean';",
+      "status": "correct",
+      "shots": [
+        "What is the average salinity in the Pacific Ocean where marine species reside, grouped by species?",
+        "What is the average ocean acidification level in the Atlantic Ocean?",
+        "What is the average population of marine species in the Atlantic region?"
+      ],
+      "best_similarity": 0.871
+    },
+    {
+      "id": 49708,
+      "context": "CREATE TABLE CulturalCompetencyTraining (TrainingID INT, Topic VARCHAR(50), Date DATE, State VARCHAR(10)); INSERT INTO CulturalCompetencyTraining (TrainingID, Topic, Date, State) VALUES (1, 'Language Access', '2021-01-01', 'Texas'); INSERT INTO CulturalCompetencyTraining (TrainingID, Topic, Date, State) VALUES (2, 'Cultural Awareness', '2021-02-01', 'California'); INSERT INTO CulturalCompetencyTraining (TrainingID, Topic, Date, State) VALUES (3, 'Cultural Competency', '2021-01-01', 'Texas');",
+      "question": "What is the most common cultural competency training topic in Texas?",
+      "sql": "SELECT TOPIC, COUNT(*) AS Count FROM CulturalCompetencyTraining WHERE State = 'Texas' GROUP BY TOPIC ORDER BY Count DESC;",
+      "complexity": "aggregation",
+      "predicted": "SELECT Topic FROM CulturalCompetencyTraining WHERE State = 'Texas' GROUP BY Topic ORDER BY COUNT(*) DESC LIMIT 1;",
+      "status": "wrong_result",
+      "shots": [
+        "How many cultural competency trainings have been conducted in Texas?",
+        "What are the cultural competency trainings and corresponding states?",
+        "How many cultural competency trainings have been conducted in each state?"
+      ],
+      "best_similarity": 0.877
+    },
+    {
+      "id": 30043,
+      "context": "CREATE TABLE avg_daily_water_usage (year INT, month INT, sector VARCHAR(20), daily_usage FLOAT); INSERT INTO avg_daily_water_usage (year, month, sector, daily_usage) VALUES (2021, 7, 'agricultural', 3500); INSERT INTO avg_daily_water_usage (year, month, sector, daily_usage) VALUES (2021, 7, 'agricultural', 3600); INSERT INTO avg_daily_water_usage (year, month, sector, daily_usage) VALUES (2021, 7, 'agricultural', 3700);",
+      "question": "What is the average water usage per day for the agricultural sector in July 2021?",
+      "sql": "SELECT AVG(daily_usage) FROM avg_daily_water_usage WHERE year = 2021 AND month = 7 AND sector = 'agricultural';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(daily_usage) FROM avg_daily_water_usage WHERE year = 2021 AND month = 7 AND sector = 'agricultural';",
+      "status": "correct",
+      "shots": [
+        "What is the total water consumption by agricultural, industrial, and residential sectors in 2021?",
+        "What is the total water consumption by agricultural and industrial sectors in 2020?",
+        "What is the minimum daily water usage in MWh for the agricultural sector in November 2021?"
+      ],
+      "best_similarity": 0.881
+    },
+    {
+      "id": 33199,
+      "context": "CREATE TABLE events (id INT, name VARCHAR(50), region VARCHAR(20), revenue DECIMAL(10, 2));",
+      "question": "What is the total revenue generated by cultural heritage events in the Asia-Pacific region?",
+      "sql": "SELECT SUM(events.revenue) FROM events WHERE events.region = 'Asia-Pacific' AND events.name LIKE '%cultural heritage%';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(revenue) FROM events WHERE region = 'Asia-Pacific';",
+      "status": "correct",
+      "shots": [
+        "What is the total revenue generated by cultural heritage experiences in Africa, South America, and Oceania?",
+        "What is the total revenue from cultural heritage experiences in Indonesia?",
+        "What is the total revenue generated from all cultural heritage tours in Japan in the year 2023?"
+      ],
+      "best_similarity": 0.864
+    },
+    {
+      "id": 76913,
+      "context": "CREATE TABLE events (id INT, name VARCHAR(255), category VARCHAR(255), tickets_sold INT, event_date DATE); INSERT INTO events (id, name, category, tickets_sold, event_date) VALUES (1, 'Concert in the Park', 'Music', 300, '2021-06-12'); INSERT INTO events (id, name, category, tickets_sold, event_date) VALUES (2, 'Jazz Night', 'Music', 250, '2021-07-23');",
+      "question": "What was the total number of tickets sold for events in the 'Music' category last year?",
+      "sql": "SELECT SUM(tickets_sold) FROM events WHERE category = 'Music' AND event_date BETWEEN '2021-01-01' AND '2021-12-31';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT SUM(tickets_sold) FROM events WHERE category = 'Music' AND event_date BETWEEN '2021-01-01' AND '2021-12-31';",
+      "status": "correct",
+      "shots": [
+        "What was the total number of tickets sold for events in the 'Music' category?",
+        "What is the total number of tickets sold for events in the 'music' and 'theater' categories?",
+        "What is the total ticket revenue for events in the 'music' category with attendance greater than 500?"
+      ],
+      "best_similarity": 0.974
+    },
+    {
+      "id": 25451,
+      "context": "CREATE TABLE farmers (id INT, name VARCHAR(50)); CREATE TABLE crops (id INT, name VARCHAR(50), is_sustainable BOOLEAN); CREATE TABLE farmers_crops (farmer_id INT, crop_id INT); INSERT INTO farmers (id, name) VALUES (1, 'Sarah'), (2, 'Tom'), (3, 'Emma'), (4, 'Lucas'); INSERT INTO crops (id, name, is_sustainable) VALUES (1, 'Carrots', true), (2, 'Beans', true), (3, 'Corn', false), (4, 'Potatoes', true), (5, 'Soybeans', true); INSERT INTO farmers_crops (farmer_id, crop_id) VALUES (1, 1), (1, 2), (2, 2), (2, 3), (3, 1), (3, 4), (4, 4), (4, 5);",
+      "question": "Retrieve the names of farmers who cultivate crops using only sustainable methods.",
+      "sql": "SELECT f.name FROM farmers f JOIN farmers_crops fc ON f.id = fc.farmer_id JOIN crops c ON fc.crop_id = c.id WHERE c.is_sustainable = true;",
+      "complexity": "multiple_joins",
+      "predicted": "SELECT f.name FROM farmers f JOIN farmers_crops fc ON f.id = fc.farmer_id JOIN crops c ON fc.crop_id = c.id GROUP BY f.name HAVING SUM(CAST(c.is_sustainable AS SIGNED)) = COUNT(*) AND SUM(CAST(c.is_sustainable AS SIGNED)) > 0;",
+      "status": "wrong_result",
+      "shots": [
+        "Find the names of farmers who cultivate crops in both urban agriculture and agroecology settings.",
+        "Show the names of all the crops that are not cultivated by any farmer?",
+        "Find the names of all farmers who cultivate both corn and soybean?"
+      ],
+      "best_similarity": 0.871
+    },
+    {
+      "id": 78399,
+      "context": "CREATE TABLE farmers (id INT, name VARCHAR(50), age INT, organic BOOLEAN); INSERT INTO farmers (id, name, age, organic) VALUES (1, 'James Brown', 45, true); INSERT INTO farmers (id, name, age, organic) VALUES (2, 'Sara Johnson', 50, false); INSERT INTO farmers (id, name, age, organic) VALUES (3, 'Maria Garcia', 55, true);",
+      "question": "What is the average age of farmers who grow organic crops?",
+      "sql": "SELECT AVG(age) as avg_age FROM farmers WHERE organic = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT AVG(age) FROM farmers WHERE organic = true;",
+      "status": "correct",
+      "shots": [
+        "What's the average age of farmers who grow corn?",
+        "What is the percentage of farmers in the Midwest who grow organic crops?",
+        "What is the average age of farmers?"
+      ],
+      "best_similarity": 0.84
+    },
+    {
+      "id": 23837,
+      "context": "CREATE TABLE ocean_trenches (trench_id INT, name TEXT, location TEXT, max_depth INT);",
+      "question": "What is the maximum depth of all trenches located in the Atlantic?",
+      "sql": "SELECT MAX(max_depth) FROM ocean_trenches WHERE location LIKE '%Atlantic%';",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MAX(max_depth) FROM ocean_trenches WHERE location = 'Atlantic';",
+      "status": "correct",
+      "shots": [
+        "What is the maximum depth of all trenches in the Atlantic region?",
+        "What is the minimum depth of all trenches in the Atlantic Ocean?",
+        "What is the average depth of the deepest trenches in the Atlantic Ocean?"
+      ],
+      "best_similarity": 0.986
+    },
+    {
+      "id": 55586,
+      "context": "CREATE TABLE products (product_id INT, product_name TEXT, price DECIMAL(5,2), is_fair_trade BOOLEAN); INSERT INTO products (product_id, product_name, price, is_fair_trade) VALUES (1, 'Fair Trade Coffee', 9.99, true); INSERT INTO products (product_id, product_name, price, is_fair_trade) VALUES (2, 'Regular Coffee', 7.99, false);",
+      "question": "What is the minimum selling price of fair trade products?",
+      "sql": "SELECT MIN(price) FROM products WHERE is_fair_trade = true;",
+      "complexity": "basic SQL",
+      "predicted": "SELECT MIN(price) FROM products WHERE is_fair_trade = true;",
+      "status": "correct",
+      "shots": [
+        "What is the maximum price of fair trade products?",
+        "What is the minimum price of items in the 'Fair Trade' category?",
+        "What is the maximum production cost for fair trade products?"
+      ],
+      "best_similarity": 0.9
+    }
+  ]
+}

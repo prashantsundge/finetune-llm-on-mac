@@ -1,8 +1,8 @@
-[← Previous: Step 17: Train on five times more data](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md) | [Home](../README.md) | Next: Step 19 (coming soon)
+[← Previous: Step 17: Train on five times more data](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md) | [Home](../README.md) | [Next: Step 19: Search by meaning (embeddings) →](../19_embedding_search/STEP_19_EMBEDDING_SEARCH.md)
 
 # Step 18: The bigger model with retrieved examples
 
-> **Reading order:** document 20 of 20. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 20 of 21. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 3, question 1.**
 
@@ -166,4 +166,4 @@ Recording memory during the 9B run took one extra terminal. It turned "the 9B mo
 
 ---
 
-[← Previous: Step 17: Train on five times more data](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md) | [Home](../README.md) | Next: Step 19 (coming soon)
+[← Previous: Step 17: Train on five times more data](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md) | [Home](../README.md) | [Next: Step 19: Search by meaning (embeddings) →](../19_embedding_search/STEP_19_EMBEDDING_SEARCH.md)

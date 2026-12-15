@@ -85,6 +85,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 18. [Step 16: A bigger library of examples](16_bigger_library/STEP_16_BIGGER_LIBRARY.md)
 19. [Step 17: Train on five times more data](17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
 20. [Step 18: The bigger model with retrieved examples](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) (Part 3 starts here)
+21. [Step 19: Search by meaning (embeddings)](19_embedding_search/STEP_19_EMBEDDING_SEARCH.md)
 
 ## Results
 
@@ -108,7 +109,7 @@ The last two rows are a tie: the 9B setup fixed 51 questions and broke 39 agains
 - Fine-tuning the big model: **+2.1 points**
 - Showing it similar solved examples from a 56,623-example library: **+2.5 points** ([Step 16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md))
 
-Things that were tried and did **not** help: more adapter layers, longer training, letting the model "think" first, asking five times and voting, and training on five times more data. Each is written up with its numbers.
+Things that were tried and did **not** help: more adapter layers, longer training, letting the model "think" first, asking five times and voting, training on five times more data, and replacing word matching with embedding search. Each is written up with its numbers.
 
 The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, and readers found weaknesses in the scoring code after it was published. Results are reported as measured.
 
@@ -179,7 +180,7 @@ Part 2 ends at **77.7% strict / 80.2% fair on the test set**. That is where Part
 | Step | Lever | Needs training? | Status |
 |---|---|---|---|
 | [18](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) | The 9B model with retrieved examples: the two things known to help, combined | No | Done: 81.1% validation, 78.9% test, the highest numbers so far, but a tie with the best of Part 2 (51 fixed / 39 broken on test) |
-| 19 | Meaning-based search (embeddings) for choosing the examples, in place of word matching | No | Planned |
+| [19](19_embedding_search/STEP_19_EMBEDDING_SEARCH.md) | Meaning-based search (embeddings) for choosing the examples, in place of word matching | No | Done: a tie (80.2% against 80.7% on validation, 28 fixed / 33 broken). The two searches picked different examples and the model scored the same. Word matching is kept |
 | 20 | A bigger adapter (higher rank) with the 10,000 examples: was the adapter too small to use the extra data? | Yes | Planned |
 
 Left for readers, with the tools already in this repo: extra training examples aimed at the weakest type (window functions, 4 of 36 correct), a realistic benchmark such as BIRD, and finishing the hand review of failures in Step 10. Results are welcome as an issue or pull request.
