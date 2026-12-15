@@ -2,7 +2,7 @@
 
 # Step 17: Train on five times more data
 
-> **Reading order:** document 19 of 21. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 19 of 22. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 7.**
 

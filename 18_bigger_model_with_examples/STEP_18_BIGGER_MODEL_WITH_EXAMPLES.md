@@ -2,7 +2,7 @@
 
 # Step 18: The bigger model with retrieved examples
 
-> **Reading order:** document 20 of 21. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 20 of 22. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 3, question 1.**
 

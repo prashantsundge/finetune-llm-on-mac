@@ -12,4 +12,6 @@ test.txt
 16_bigger_library/library.jsonl
 17_more_data/data/
 17_more_data/adapters_*/0*_adapters.safetensors
-17_more_data/ckpt_*/19_embedding_search/*.npy
+17_more_data/ckpt_*/
+19_embedding_search/*.npy
+20_bigger_adapter/adapters_*/

@@ -86,6 +86,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 19. [Step 17: Train on five times more data](17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
 20. [Step 18: The bigger model with retrieved examples](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) (Part 3 starts here)
 21. [Step 19: Search by meaning (embeddings)](19_embedding_search/STEP_19_EMBEDDING_SEARCH.md)
+22. [Step 20: A bigger adapter for the bigger dataset](20_bigger_adapter/STEP_20_BIGGER_ADAPTER.md) (the last step)
 
 ## Results
 
@@ -109,13 +110,13 @@ The last two rows are a tie: the 9B setup fixed 51 questions and broke 39 agains
 - Fine-tuning the big model: **+2.1 points**
 - Showing it similar solved examples from a 56,623-example library: **+2.5 points** ([Step 16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md))
 
-Things that were tried and did **not** help: more adapter layers, longer training, letting the model "think" first, asking five times and voting, training on five times more data, and replacing word matching with embedding search. Each is written up with its numbers.
+Things that were tried and did **not** help: more adapter layers, longer training, letting the model "think" first, asking five times and voting, training on five times more data, replacing word matching with embedding search, and a four times bigger adapter. Each is written up with its numbers.
 
 The path was not smooth, and the guides say so: the first training attempt ran out of memory, the first result looked like no improvement at all until the test set was enlarged from 200 to 1,000 questions, and readers found weaknesses in the scoring code after it was published. Results are reported as measured.
 
 ## The steps
 
-The repo has three parts. Part 1 is a complete project on its own. Part 2 is for going further. Part 3 tests the questions Part 2 left open. **Parts 1 and 2 are complete.**
+The repo has three parts. Part 1 is a complete project on its own. Part 2 is for going further. Part 3 tests the questions Part 2 left open. **All three parts are complete.**
 
 Each folder has one guide (named after its step) with the commands, the code explained line by line, real output from a real run, and a "lessons learned" log of what went wrong and how it was fixed.
 
@@ -181,9 +182,11 @@ Part 2 ends at **77.7% strict / 80.2% fair on the test set**. That is where Part
 |---|---|---|---|
 | [18](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) | The 9B model with retrieved examples: the two things known to help, combined | No | Done: 81.1% validation, 78.9% test, the highest numbers so far, but a tie with the best of Part 2 (51 fixed / 39 broken on test) |
 | [19](19_embedding_search/STEP_19_EMBEDDING_SEARCH.md) | Meaning-based search (embeddings) for choosing the examples, in place of word matching | No | Done: a tie (80.2% against 80.7% on validation, 28 fixed / 33 broken). The two searches picked different examples and the model scored the same. Word matching is kept |
-| 20 | A bigger adapter (higher rank) with the 10,000 examples: was the adapter too small to use the extra data? | Yes | Planned |
+| [20](20_bigger_adapter/STEP_20_BIGGER_ADAPTER.md) | A bigger adapter (rank 8 → 32) with the 10,000 examples: was the adapter too small to use the extra data? | Yes | Done: no. 74.4% on the test set against 76.0% for rank 8 (17 fixed / 33 broken), and not measurably better than no training. One caveat about adapter strength is explained in the guide |
 
-Left for readers, with the tools already in this repo: extra training examples aimed at the weakest type (window functions, 4 of 36 correct), a realistic benchmark such as BIRD, and finishing the hand review of failures in Step 10. Results are welcome as an issue or pull request.
+**What the whole course found:** choosing the model mattered most (+17.8 points from 0.8B to 4B). Showing similar solved examples at answer time was worth as much as fine-tuning and needed no training. Fine-tuning helped the small model a lot (+7.9) and the bigger model a little (+2.1), and neither more data nor a bigger adapter enlarged that. Every route stopped near 78 to 79% on the test set, which points at the questions and the answer key as the remaining limit.
+
+Left for readers, with the tools already in this repo: rank 32 with a lower scale, extra training examples aimed at the weakest type (window functions, 4 of 36 correct), a realistic benchmark such as BIRD, and finishing the hand review of failures in Step 10. Results are welcome as an issue or pull request.
 
 ## Quick start
 

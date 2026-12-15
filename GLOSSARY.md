@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 21.
+> **Reading order:** document 2 of 22.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -281,6 +281,16 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Vector cache (index)** | The saved vectors for a whole library, computed once and reused. | Pinning the whole library on the map ahead of time. |
 | **Padding and attention mask** | Padding fills short sentences so a batch lines up; the mask tells the model which parts are filler. | Blank squares on a form, marked "leave empty". |
 | **Null result** | An experiment where the change made no measurable difference. | Changing your running shoes and finishing in the same time. |
+
+## 17. Adapter size (added in Step 20)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Rank, revisited** | The width of LoRA's two thin tables. Rank 32 holds four times what rank 8 holds, in a file four times the size. | Lines per page in the student's notebook. |
+| **Alpha / rank scaling** | In many tools the adapter's strength is `alpha` divided by rank, so a bigger adapter is not also a stronger one. MLX multiplies by `scale` directly and does not divide. | Asking a bigger choir to sing more softly so the overall volume stays the same. |
+| **Confound** | A second thing that changed together with the one being tested, so the result cannot be credited to either. | Changing your shoes and your route on the same day, then wondering why the run was slower. |
+| **Capacity (of an adapter)** | How much the adapter is able to learn and hold. Set by rank and the number of layers. | How much a notebook can hold. |
+| **Smoke test** | A very short run to check that nothing crashes before starting the long one. | Starting the car before a long trip. |
 
 ## How the pieces fit together
 
