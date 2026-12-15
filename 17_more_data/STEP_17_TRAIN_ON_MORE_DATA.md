@@ -1,8 +1,8 @@
-[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18, the start of Part 3 (coming soon)
+[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | [Next: Step 18: The bigger model with retrieved examples →](../18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md)
 
 # Step 17: Train on five times more data
 
-> **Reading order:** document 19 of 19. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 19 of 20. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 7.**
 
@@ -240,4 +240,4 @@ After the three validation scores, the natural write-up was "more data hurts". O
 
 ---
 
-[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18, the start of Part 3 (coming soon)
+[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | [Next: Step 18: The bigger model with retrieved examples →](../18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md)

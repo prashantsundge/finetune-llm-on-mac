@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 19.
+> **Reading order:** document 2 of 20.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -256,6 +256,16 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Saturation** | The point where more training data stops improving the score. | A sponge that is already full. |
 | **Leak filter** | A check that removes exam questions, and close copies of them, from the training data. | Making sure tomorrow's exam paper is not in the revision pack. |
 | **Text normalisation** | Cleaning text (lowercase, no punctuation, single spaces) so small differences do not hide a match. | Treating "Hello!" and "hello" as the same word. |
+
+## 15. Combining levers (added in Step 18)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Stacking levers** | Using two improvements together and checking whether their gains add up. | Wearing a coat and a jumper: warmer than either, but not twice as warm. |
+| **Overlapping gains** | Two improvements that fix the same mistakes, so having both adds little. | A tutor and a textbook that teach you the same ten facts. |
+| **Statistical tie** | Two scores whose gap is small enough to be luck. Neither can be called better. | Two runners finishing so close that the stopwatch cannot separate them. |
+| **Cost-based choice** | Choosing between equally accurate options by memory, speed and effort. | Two routes that take the same time: pick the cheaper one. |
+| **Training-free pipeline** | A system built from a downloaded model, a library and a search, with no fine-tuning. | Cooking from ready ingredients and a recipe book, with no cooking class. |
 
 ## How the pieces fit together
 

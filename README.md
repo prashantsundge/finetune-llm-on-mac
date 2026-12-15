@@ -84,6 +84,7 @@ Read the documents in this order. Every document has Previous and Next links at 
 17. [Step 15: Show the model similar solved examples](15_few_shot/STEP_15_FEW_SHOT.md)
 18. [Step 16: A bigger library of examples](16_bigger_library/STEP_16_BIGGER_LIBRARY.md)
 19. [Step 17: Train on five times more data](17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
+20. [Step 18: The bigger model with retrieved examples](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) (Part 3 starts here)
 
 ## Results
 
@@ -96,6 +97,9 @@ Accuracy on 1,000 unseen test questions, scored by running the SQL and comparing
 | `Qwen3.5-4B` | no training | 73.1% | 75.7% |
 | `Qwen3.5-4B` | QLoRA fine-tune, 8.1 MB adapter (end of Part 1) | 75.2% | 77.4% |
 | `Qwen3.5-4B` | fine-tune + 3 similar solved examples in the prompt (Part 2) | **77.7%** | **80.2%** |
+| `Qwen3.5-9B` | no training + 3 similar solved examples in the prompt (Part 3) | 78.9% | 81.8% |
+
+The last two rows are a tie: the 9B setup fixed 51 questions and broke 39 against the 4B setup, a gap that luck can produce. The 4B setup is about 1.5 times faster and needs less memory; the 9B setup needs no training ([Step 18](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md)).
 
 **From 55.3% to 77.7% on a MacBook.** What each lever was worth on the test set:
 
@@ -174,7 +178,7 @@ Part 2 ends at **77.7% strict / 80.2% fair on the test set**. That is where Part
 
 | Step | Lever | Needs training? | Status |
 |---|---|---|---|
-| 18 | The 9B model with retrieved examples: the two things known to help, combined | No | Planned |
+| [18](18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) | The 9B model with retrieved examples: the two things known to help, combined | No | Done: 81.1% validation, 78.9% test, the highest numbers so far, but a tie with the best of Part 2 (51 fixed / 39 broken on test) |
 | 19 | Meaning-based search (embeddings) for choosing the examples, in place of word matching | No | Planned |
 | 20 | A bigger adapter (higher rank) with the 10,000 examples: was the adapter too small to use the extra data? | Yes | Planned |
 
