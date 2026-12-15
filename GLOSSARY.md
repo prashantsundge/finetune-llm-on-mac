@@ -2,7 +2,7 @@
 
 # Glossary: every term in this project, in plain English
 
-> **Reading order:** document 2 of 18.
+> **Reading order:** document 2 of 19.
 
 Read this once before the code. You do not need to memorise it; come back whenever a word is unclear. Terms are grouped in the order you meet them.
 
@@ -244,6 +244,18 @@ These terms explain what went wrong, and how it was fixed, in the first fine-tun
 | **Near-duplicate** | Two items that are almost the same, differing by a word or a punctuation mark. | The same exam question with a comma moved. |
 | **Data contamination** | Test questions, or close copies of them, reaching the model through its training data or its prompt. It makes scores look better than they are. | Finding tomorrow's exam paper in your revision notes. |
 | **Ablation** | Removing one part of a system to see how much it was contributing. | Taking one ingredient out of a recipe to see if anyone notices. |
+
+## 14. More training data (added in Step 17)
+
+| Term | Plain meaning | Analogy |
+|---|---|---|
+| **Winner's curse (selection bias)** | When you pick the best of several tries, its score on the data you picked it with is higher than its true level. | Taking a quiz four times and reporting only the best mark. |
+| **Pre-declared choice** | Deciding which version you will test before you see any result, so the result cannot steer the choice. | Naming your runner before the race, not after. |
+| **Neutral ground** | Data that neither side of a comparison was tuned or chosen on. | A match played at a stadium that is home to neither team. |
+| **Data scaling experiment** | Training on different amounts of data to see how the score responds. | Checking whether 10 hours of practice beats 2. |
+| **Saturation** | The point where more training data stops improving the score. | A sponge that is already full. |
+| **Leak filter** | A check that removes exam questions, and close copies of them, from the training data. | Making sure tomorrow's exam paper is not in the revision pack. |
+| **Text normalisation** | Cleaning text (lowercase, no punctuation, single spaces) so small differences do not hide a match. | Treating "Hello!" and "hello" as the same word. |
 
 ## How the pieces fit together
 

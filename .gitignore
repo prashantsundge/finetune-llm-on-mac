@@ -10,3 +10,6 @@ __pycache__/test.txt
 __pycache__/
 test.txt
 16_bigger_library/library.jsonl
+17_more_data/data/
+17_more_data/adapters_*/0*_adapters.safetensors
+17_more_data/ckpt_*/

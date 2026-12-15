@@ -1,8 +1,8 @@
-[← Previous: Step 15: Show the model similar solved examples](../15_few_shot/STEP_15_FEW_SHOT.md) | [Home](../README.md) | Next: Step 17 (coming soon)
+[← Previous: Step 15: Show the model similar solved examples](../15_few_shot/STEP_15_FEW_SHOT.md) | [Home](../README.md) | [Next: Step 17: Train on five times more data →](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
 
 # Step 16: A bigger library of examples
 
-> **Reading order:** document 18 of 18. Start at the [Home page](../README.md) if you arrived here first.
+> **Reading order:** document 18 of 19. Start at the [Home page](../README.md) if you arrived here first.
 
 **Part 2, lever 6.**
 
@@ -200,4 +200,4 @@ Validation said 80.7%; the test set said 77.7%. Validation said the library was 
 
 ---
 
-[← Previous: Step 15: Show the model similar solved examples](../15_few_shot/STEP_15_FEW_SHOT.md) | [Home](../README.md) | Next: Step 17 (coming soon)
+[← Previous: Step 15: Show the model similar solved examples](../15_few_shot/STEP_15_FEW_SHOT.md) | [Home](../README.md) | [Next: Step 17: Train on five times more data →](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
