@@ -110,7 +110,7 @@ The path was not smooth, and the guides say so: the first training attempt ran o
 
 ## The steps
 
-The repo has two parts. Part 1 is a complete project on its own. Part 2 is for going further.
+The repo has three parts. Part 1 is a complete project on its own. Part 2 is for going further. Part 3 tests the questions Part 2 left open. **Parts 1 and 2 are complete.**
 
 Each folder has one guide (named after its step) with the commands, the code explained line by line, real output from a real run, and a "lessons learned" log of what went wrong and how it was fixed.
 
@@ -136,7 +136,7 @@ For readers who have finished Part 1. One lever per step, each measured the same
 
 | Step | Lever | Needs training? | Status |
 |---|---|---|---|
-| [10](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) | Read the failures: what is truly wrong, and what is the answer key's fault | No | In progress |
+| [10](10_error_analysis/STEP_10_ERROR_ANALYSIS.md) | Read the failures: what is truly wrong, and what is the answer key's fault | No | Done. The 30-row hand review in section 7 is left as an exercise for the reader |
 | [11](11_bigger_model_9b/STEP_11_EVEN_BIGGER_MODEL.md) | An even bigger model | No | Done |
 | [12](12_fair_scoring/STEP_12_FAIR_SCORING.md) | A fairer ruler: scoring that accepts right answers with extra columns | No | Done |
 | [13](13_thinking/STEP_13_THINKING.md) | Let the model think before answering | No | Done: no gain, 5 times slower, dropped |
@@ -144,7 +144,6 @@ For readers who have finished Part 1. One lever per step, each measured the same
 | [15](15_few_shot/STEP_15_FEW_SHOT.md) | Show similar solved examples in the prompt | No | Done: +3.6 for the untrained model, matching the fine-tune; nothing extra on top of fine-tuning |
 | [16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | A bigger library of examples to search (2,000 → 56,623) | No | Done: best result so far, 80.7% |
 | [17](17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md) | Train on five times more data (2,000 → 10,000 examples) | Yes | Done: no measurable gain on the test set (76.0% against 75.2%), five times the training time |
-| 18 | A realistic benchmark (BIRD) | No | Planned |
 | | Check and retry: run the SQL, feed errors back | No | Not planned: Step 10 showed at most about 1 point to gain |
 
 #### Part 2 scoreboard
@@ -168,6 +167,18 @@ Validation accuracy on 1,000 questions. Every lever gets a row, including the on
 | 4B, untrained + 3 examples from a 56,623 library | 79.4% | 80.9% | 4B untrained | 81 / 29 | real gain; beats the fine-tuned model with no examples |
 | **4B, fine-tuned + 3 examples from a 56,623 library** | **80.7%** | **82.3%** | 4B fine-tuned | 64 / 37 | **real gain; best so far.** Not from near-copies: the gain holds with them removed. Confirmed on the test set: 77.7% strict, 80.2% fair |
 | 4B, fine-tuned on 10,000 examples instead of 2,000 | 76.1% | 79.3% | 4B fine-tuned | 27 / 46 | looks worse here, but the comparison is unfair: the 78.0% model was the best of four checkpoints picked on these same questions. On the test set the two are level: 76.0% against 75.2% strict (41 fixed / 33 broken), 78.8% against 77.4% fair. No measurable gain from five times the data |
+
+### Part 3: The open questions
+
+Part 2 ends at **77.7% strict / 80.2% fair on the test set**. That is where Part 2 stopped, which is different from the best this dataset allows. Part 3 tests the levers that were left over.
+
+| Step | Lever | Needs training? | Status |
+|---|---|---|---|
+| 18 | The 9B model with retrieved examples: the two things known to help, combined | No | Planned |
+| 19 | Meaning-based search (embeddings) for choosing the examples, in place of word matching | No | Planned |
+| 20 | A bigger adapter (higher rank) with the 10,000 examples: was the adapter too small to use the extra data? | Yes | Planned |
+
+Left for readers, with the tools already in this repo: extra training examples aimed at the weakest type (window functions, 4 of 36 correct), a realistic benchmark such as BIRD, and finishing the hand review of failures in Step 10. Results are welcome as an issue or pull request.
 
 ## Quick start
 

@@ -1,4 +1,4 @@
-[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18 (coming soon)
+[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18, the start of Part 3 (coming soon)
 
 # Step 17: Train on five times more data
 
@@ -240,4 +240,4 @@ After the three validation scores, the natural write-up was "more data hurts". O
 
 ---
 
-[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18 (coming soon)
+[← Previous: Step 16: A bigger library of examples](../16_bigger_library/STEP_16_BIGGER_LIBRARY.md) | [Home](../README.md) | Next: Step 18, the start of Part 3 (coming soon)
