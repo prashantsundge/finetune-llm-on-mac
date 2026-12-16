@@ -180,6 +180,26 @@ The prediction leaned towards a tie, based on Step 16's finding that the most si
 
 `echo "..." >> .gitignore` added the new rule onto the end of the previous line, because the file did not end with a line break. Both rules stopped working, and three checkpoint folders and an 87 MB file showed up as files to commit. Running `git status` before `git add` caught it. When appending to a file from the terminal, check the last line afterwards.
 
+### 2026-12-16: A reader's question: how much could a hybrid search gain at most?
+
+Raised by [HAOHAOnovai](https://dev.to/aiapikey) on dev.to. The numbers in section 6 are enough to put a ceiling on it without running anything.
+
+Imagine a perfect chooser (an **oracle**) that, for every question, knows which of the two searches will lead to a correct answer and picks that one. It would get right every question that either search gets right:
+
+| Questions | Word matching correct | Wrong with words, right with meaning | Best possible by choosing |
+|---|---|---|---|
+| The 265 where the searches share no examples | 210 | 9 | 219 |
+| All 1,000 | 807 | 28 | 835 |
+
+So the most a hybrid could add is 28 questions, or 2.8 points, and only with a chooser that is never wrong. A real hybrid cannot know in advance which search will work, so it would get a fraction of that. The open question now has a size: at most 2.8 points, realistically much less.
+
+Two more readings of the same table:
+
+- **The direction is not a result.** On the 265 full-disagreement questions, meaning matching fixed 9 and broke 15. A sign test on 24 questions gives p = 0.31. "Word matching is slightly ahead" cannot be claimed from this. A run that wants to claim it needs a few hundred such questions.
+- **The 46 same-three questions are a control.** Where both searches gave the model the same three examples, the scores are level (39 and 38). The model behaves the same when its input is the same, so any difference elsewhere comes from which examples were retrieved.
+
+The lesson: before running an experiment, check whether numbers already saved can bound its best possible outcome. If the ceiling is small, the experiment may not be worth the time.
+
 ---
 
 [← Previous: Step 18: The bigger model with retrieved examples](../18_bigger_model_with_examples/STEP_18_BIGGER_MODEL_WITH_EXAMPLES.md) | [Home](../README.md) | [Next: Step 20: A bigger adapter for the bigger dataset →](../20_bigger_adapter/STEP_20_BIGGER_ADAPTER.md)
