@@ -226,6 +226,7 @@ Models by the Qwen team, runtime by Ollama, training framework by Apple MLX, dat
 - [eqvero](https://dev.to/eqvero), whose suggestion to test tied values found a gap in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 8).
 - [Abdullah Naseer](https://dev.to/userxnom), whose questions on which ruler should be the default, and whether the format share shrinks on a bigger model, are answered in [Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md).
 - [senanurcetin](https://dev.to/senanurcetin), who pointed out that the fixed-and-broken count is McNemar's test, and whose advice to put a no-signal baseline beside every headline number exposed a weakness in the fair scorer ([Step 12](12_fair_scoring/STEP_12_FAIR_SCORING.md), section 9).
+- [HAOHAOnovai](https://dev.to/aiapikey), who asked for the example library to be checked against the test questions on the reference SQL as well as the question text. The check came back clean and is recorded in [Step 16](16_bigger_library/STEP_16_BIGGER_LIBRARY.md), in the lessons log.
 
 Found a mistake or have a better way? Open an issue or comment on the write-ups. Corrections are credited here.
 

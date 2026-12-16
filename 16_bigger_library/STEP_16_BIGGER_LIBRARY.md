@@ -198,6 +198,23 @@ The library was filtered with the same `keep()` function as the training data, i
 
 Validation said 80.7%; the test set said 77.7%. Validation said the library was worth +2.7; the test set said +2.5. The absolute level dropped, as expected after choosing by validation. The difference between two configurations held almost exactly. When reporting from validation data, differences are more trustworthy than levels.
 
+### 2026-12-16: A reader's check: is the answer itself sitting in the library?
+
+Suggested by [HAOHAOnovai](https://dev.to/aiapikey) on dev.to: the leak check in section 5 compared question text only. A stricter check also compares the reference SQL. If a question's own answer is in the library and gets retrieved, part of the score is a lookup.
+
+Checked on the saved results, with SQL lowercased and spacing ignored:
+
+| | Validation | Test |
+|---|---|---|
+| Questions whose reference SQL appears, word for word, somewhere in the library | 13 | 18 |
+| Questions where one of the 3 retrieved examples has that identical SQL | 9 | 14 |
+| Gain with all 1,000 questions | 78.0% → 80.7% (64 fixed / 37 broken) | 75.2% → 77.7% (66 / 41) |
+| Gain with those questions removed | 77.8% → 80.5% (64 / 37) | 74.9% → 77.5% (66 / 41) |
+
+The fixed and broken counts do not change at all. The reason is simple: the questions with a matching answer in the library are short, common queries such as `SELECT region, COUNT(*) FROM customers GROUP BY region`, and the model already answered them correctly without any examples (9 of 9 on validation, 13 of 14 on the test set). None of the gain comes from looked-up answers.
+
+The lesson: a leak check on question text is half a check. The answer side should be compared as well. Here it came back clean, and the result is stronger for having been tested a second way.
+
 ---
 
 [← Previous: Step 15: Show the model similar solved examples](../15_few_shot/STEP_15_FEW_SHOT.md) | [Home](../README.md) | [Next: Step 17: Train on five times more data →](../17_more_data/STEP_17_TRAIN_ON_MORE_DATA.md)
